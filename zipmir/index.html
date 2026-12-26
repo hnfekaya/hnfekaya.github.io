@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Zıpmır</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Zıpladıkça öğreniyoruz! 3-6 yaş için Türkçe öğrenme oyunu.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://hnfekaya.github.io/zipmir/">
+<meta property="og:title" content="Zıpmır">
+<meta property="og:description" content="Zıpladıkça öğreniyoruz! 3-6 yaş için Türkçe öğrenme oyunu.">
+<meta property="og:image" content="https://hnfekaya.github.io/zipmir/onizleme.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="simge.png">
+<link rel="apple-touch-icon" href="simge.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="preload" href="baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="baloo2-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body data-ekran="acilis">
+<canvas id="tuval" aria-label="Zıpmır oyunu. Zıplamak için dokun ya da boşluk tuşuna bas."></canvas>
+
+<main data-e="acilis" id="acilis" class="tam">
+  <h1 aria-label="Zıpmır"><span class="logo" data-y="Zıpmır">Zıpmır<svg class="pati" viewBox="0 0 64 60" aria-hidden="true"><ellipse cx="32" cy="42" rx="17" ry="14"/><ellipse cx="10" cy="26" rx="7" ry="9" transform="rotate(-24 10 26)"/><ellipse cx="24" cy="12" rx="7" ry="9.500" transform="rotate(-6 24 12)"/><ellipse cx="41" cy="12" rx="7" ry="9.500" transform="rotate(6 41 12)"/><ellipse cx="54" cy="26" rx="7" ry="9" transform="rotate(24 54 26)"/></svg></span></h1>
+  <p class="slogan">Zıpladıkça öğreniyoruz!</p>
+  <div class="sahne"></div>
+  <div class="alt">
+    <button id="oyna" class="buyuk"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="dolu" d="M7 4.500l12 7.500-12 7.500z"/></svg>Hadi Başlayalım!</button>
+    <button class="veliBtn"><span>Anne baba: basılı tut</span></button>
+  </div>
+</main>
+
+<main data-e="yas" id="yas" class="tam" hidden>
+  <h2>Kaç yaşındasın?</h2>
+  <div class="sahne"></div>
+  <div class="panel"><div id="yasSec" role="group" aria-label="Yaş seç"><button data-yas="3"><b>3</b>yaş</button><button data-yas="4"><b>4</b>yaş</button><button data-yas="5"><b>5</b>yaş</button><button data-yas="6"><b>6</b>yaş</button></div>
+  <p id="yasBilgi" aria-live="polite"></p>
+  <button id="yasTamam" class="buyuk" disabled>Tamam</button></div>
+</main>
+
+<main data-e="kahraman" id="kahraman" class="tam" hidden>
+  <header><button class="yuvarlak" id="kGeri" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Kendi kahramanını yap!</h2><button class="yuvarlak sesBtn" aria-label="Sesi kapat" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" class="dolu"/><path class="dalga" d="M15.500 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/><path class="carpi" d="M16 9.500l5 5m0-5l-5 5"/></svg></button></header>
+  <div class="sahne"></div>
+  <div class="panel"><div id="sekmeler" role="tablist" aria-label="Ne seçelim?"></div><div id="secenekler"></div>
+  <div class="iki"><button id="karistir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3m4-4l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>Karıştır</button><button id="kTamam" class="sari">Tamam<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5L20 7"/></svg></button></div></div>
+</main>
+
+<main data-e="tanisma" id="tanisma" class="tam" hidden>
+  <p class="balon">Tanıştığıma çok sevindim! Hadi birlikte oynayalım!</p>
+  <div class="sahne"></div>
+  <div class="alt"><button id="tDevam" class="buyuk">Hadi!</button></div>
+</main>
+
+<main data-e="harita" id="harita" class="tam" hidden>
+  <header><div id="kSol"><button id="kChip" aria-label="Kahramanını değiştir"></button><span id="seviye"></span></div><button class="kucukLogo" data-git="acilis" aria-label="Zıpmır, başa dön"><span class="logo" data-y="Zıpmır">Zıpmır<svg class="pati" viewBox="0 0 64 60" aria-hidden="true"><ellipse cx="32" cy="42" rx="17" ry="14"/><ellipse cx="10" cy="26" rx="7" ry="9" transform="rotate(-24 10 26)"/><ellipse cx="24" cy="12" rx="7" ry="9.500" transform="rotate(-6 24 12)"/><ellipse cx="41" cy="12" rx="7" ry="9.500" transform="rotate(6 41 12)"/><ellipse cx="54" cy="26" rx="7" ry="9" transform="rotate(24 54 26)"/></svg></span></button><div id="kSag"><button class="yuvarlak sesBtn" aria-label="Sesi kapat" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" class="dolu"/><path class="dalga" d="M15.500 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/><path class="carpi" d="M16 9.500l5 5m0-5l-5 5"/></svg></button><button id="hediyeBtn" aria-label="Hediyelerim"></button></div></header>
+  <div class="sahne"></div>
+  <div class="panel"><div class="yolUst"><button id="dGeri" class="yuvarlak" aria-label="Önceki dünya"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="dAd" aria-live="polite"></h2><button id="dIleri" class="yuvarlak" aria-label="Sonraki dünya"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div id="yolHarita"></div>
+  <button id="yolOyna" class="buyuk"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="dolu" d="M7 4.500l12 7.500-12 7.500z"/></svg><span id="yolOynaYazi"></span></button>
+  <div id="haritaAlt" class="iki"><button id="derslerBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 4.500v13.500c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg>Dersler</button><button id="alfabeBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19L8.500 5 14 19M5 14.500h7M20.500 11.500v7.500M20.500 15.200a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg>Alfabem</button></div>
+  <button id="uyelikBtn" class="veliBtn" hidden><span>Anne baba: basılı tut</span></button></div>
+</main>
+
+<main data-e="dersler" id="derslerEkrani" class="tam" hidden>
+  <header><button class="yuvarlak" data-git="harita" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Dersler</h2><button class="yuvarlak sesBtn" aria-label="Sesi kapat" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" class="dolu"/><path class="dalga" d="M15.500 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/><path class="carpi" d="M16 9.500l5 5m0-5l-5 5"/></svg></button></header>
+  <div class="sahne"></div>
+  <div class="panel"><div id="dersler"></div></div>
+</main>
+
+<main data-e="alfabe" id="alfabe" class="tam" hidden>
+  <header><button class="yuvarlak" data-git="harita" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Alfabem</h2><button class="yuvarlak sesBtn" aria-label="Sesi kapat" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" class="dolu"/><path class="dalga" d="M15.500 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/><path class="carpi" d="M16 9.500l5 5m0-5l-5 5"/></svg></button></header>
+  <div id="harfKart" aria-live="polite"></div>
+  <div class="sahne"></div>
+  <div class="panel"><p id="harfSay"></p><div id="harfler"></div></div>
+</main>
+
+<main data-e="koleksiyon" id="koleksiyon" class="tam" hidden>
+  <header><button class="yuvarlak" data-git="harita" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Hediyelerim</h2><button class="yuvarlak sesBtn" aria-label="Sesi kapat" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" class="dolu"/><path class="dalga" d="M15.500 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/><path class="carpi" d="M16 9.500l5 5m0-5l-5 5"/></svg></button></header>
+  <div class="sahne"></div>
+  <div class="panel"><div class="hUst"><div id="hDizi" class="dizi"></div><button id="besle" class="sayi" aria-label="Zıpmır'a balık ver"><svg viewBox="0 0 40 26" aria-hidden="true"><path d="M12 13L2 4q4 9 0 18z" fill="#ff9f2e"/><ellipse cx="23" cy="13" rx="14" ry="10" fill="#ffc13d"/><circle cx="30" cy="11" r="2.200" fill="#22132e" stroke="none"/></svg><b id="balikSay">0</b></button></div><div id="hediyeler"></div></div>
+</main>
+
+<div data-e="oyun" id="hud" hidden>
+  <div class="ust">
+    <button id="dur" class="yuvarlak" aria-label="Duraklat"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+    <div class="sayi"><svg viewBox="0 0 40 26" aria-hidden="true"><path d="M12 13L2 4q4 9 0 18z" fill="#ff9f2e"/><ellipse cx="23" cy="13" rx="14" ry="10" fill="#ffc13d"/><circle cx="30" cy="11" r="2.200" fill="#22132e" stroke="none"/></svg><b id="mama">0</b></div>
+    <div id="boncuklar" class="boncuk" aria-label="Mavi boncuklar"><i></i><i></i><i></i></div>
+    <button class="yuvarlak sesBtn" aria-label="Sesi kapat" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" class="dolu"/><path class="dalga" d="M15.500 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/><path class="carpi" d="M16 9.500l5 5m0-5l-5 5"/></svg></button>
+  </div>
+  <div id="yol"><i></i></div>
+</div>
+<button id="banner" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" class="dolu"/><path d="M15.500 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/></svg><span id="bannerYazi" aria-live="polite"></span></button>
+<div id="noktalar" hidden aria-hidden="true"></div>
+<div id="sayac" hidden aria-hidden="true"></div>
+<button id="yaptim" class="buyuk" hidden>Devam!</button>
+<div id="ipucu" hidden><svg viewBox="0 0 80 96" aria-hidden="true"><path d="M30 50V16q0-8 8-8t8 8v26l18 5q9 3 8 13l-3 16q-2 12-14 12H40q-8 0-13-7L13 62q-4-6 2-10 5-3 9 1z"/></svg><b>Zıplamak için dokun!</b></div>
+
+<section id="duraklat" class="perde" hidden><div class="kart"><h2>Mola</h2><button id="surdur" class="buyuk">Devam</button><button id="gec" hidden>Hareketleri geç</button><button id="bastan">Baştan başla</button><button data-git="harita">Haritaya dön</button></div></section>
+
+<section data-e="bitti" id="bitti" class="perde" hidden><div class="kart">
+  <h2 id="bittiBaslik">Harikasın!</h2><div id="haber" hidden></div>
+  <div class="odul"><div id="bittiBoncuk" class="boncuk iri" aria-label="Topladığın mavi boncuklar"><i></i><i></i><i></i></div><div class="sayi"><svg viewBox="0 0 40 26" aria-hidden="true"><path d="M12 13L2 4q4 9 0 18z" fill="#ff9f2e"/><ellipse cx="23" cy="13" rx="14" ry="10" fill="#ffc13d"/><circle cx="30" cy="11" r="2.200" fill="#22132e" stroke="none"/></svg><b id="bittiMama">0</b></div></div>
+  <div id="bittiHediye" hidden></div>
+  <p id="ogrendikYazi">Öğrendiklerimiz. Dokun, dinle.</p><div id="ogrendik"></div>
+  <button id="sonraki" class="buyuk"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="dolu" d="M7 4.500l12 7.500-12 7.500z"/></svg><span id="sonrakiYazi"></span></button><div class="iki"><button id="tekrar">Tekrar</button><button data-git="harita">Harita</button></div>
+</div></section>
+
+<main data-e="mola" id="mola" class="tam" hidden><h2>Mola zamanı</h2><p>Su iç, biraz dinlen. Zıpmır da dinleniyor.</p><div class="sahne"></div><div class="alt"><button id="dondum" class="buyuk" disabled><i id="molaBar"></i><span>Döndüm</span></button><button class="veliBtn"><span>Anne baba: basılı tut</span></button></div></main>
+
+<main data-e="uyku" id="uyku" class="tam" hidden><h2>Zıpmır uyudu</h2><p>Bugünlük bu kadar. Yarın yine oynayalım!</p><div class="sahne"></div><div class="alt"><button class="veliBtn"><span>Anne baba: basılı tut</span></button></div></main>
+
+<section id="veli" class="perde" hidden><div class="kart veliKart" role="dialog" aria-labelledby="veliBaslik">
+  <header><h2 id="veliBaslik">Anne baba köşesi</h2><button class="yuvarlak" id="veliKapat" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div id="vKapi"><p>Çocuklar girmesin diye küçük bir soru:</p><p class="islem" id="vIslem"></p><div id="vCevap"></div></div>
+  <div id="vIc" hidden>
+    <dl id="ozet"><div><dt>Seviye</dt><dd id="oSeviye"></dd></div><div><dt>İlk denemede doğru</dt><dd id="oOrt"></dd></div><div><dt>Bugün</dt><dd id="oSure"></dd></div></dl>
+    <p class="kucuk" id="oYol"></p>
+    <p class="kucuk" id="oNot"></p>
+    <p class="kucuk">Bir şeyi farklı günlerde ve farklı sorularla ilk dokunuşta bilince “öğrendi” sayılır. Yanlış bildiği sonraki derste, doğru bildiği birkaç gün sonra yeniden sorulur.</p>
+    <section id="uyelik"><h3>Üyelik <em id="uDurum"></em></h3>
+      <p id="uYazi"></p>
+      <dl id="uFiyat"><div><dt>Aylık</dt><dd id="uAy"></dd></div><div><dt>Yıllık</dt><dd id="uYil"></dd><dd class="kucuk" id="uYilAy"></dd></div></dl>
+      <button id="uDene"></button>
+      <p class="kucuk">Satış henüz başlamadı, şu an para alınmıyor. Deneme süresi dolunca kendiliğinden kapanır, istersen yeniden açarsın.</p>
+      <p class="kucuk">Çocuğunun oynadığı dünyalar, hediyeleri, harfleri ve arkadaşları üyelik bitse de onda kalır.</p></section>
+    <section><h3>Çocuğumun yaşı</h3>
+      <div id="yaslar" class="dilim" role="group" aria-label="Çocuğun yaşı"><button data-yas="3">3</button><button data-yas="4">4</button><button data-yas="5">5</button><button data-yas="6">6</button></div>
+      <label class="satir"><span>Doğduğu ay</span><select id="dogumAy"></select></label>
+      <p class="kucuk">Yaş günü geçince dersler kendiliğinden yeni yaşa göre açılır.</p></section>
+    <section><h3>İlerleme</h3>
+      <button id="oto" class="anahtar" role="switch"><span>Kendiliğinden ilerlesin</span><i></i></button>
+      <div id="hizlar" class="dilim uc" role="group" aria-label="İlerleme hızı"><button data-hiz="yavas">Yavaş</button><button data-hiz="normal">Normal</button><button data-hiz="hizli">Hızlı</button></div>
+      <p class="kucuk" id="hizNot"></p></section>
+    <section><h3>Dersler ve basamaklar</h3><p class="kucuk" id="oBasamak"></p><p class="kucuk">Bir dersi kapatabilir ya da basamağını kendin seçebilirsin. <b>Tanıma:</b> adını duyar, bulur. <b>Eşleştirme:</b> farklı olanı bulur, eşleştirir. <b>Düşünme:</b> gölgesinden tanır, aklında tutar.</p><div id="vDersler"></div></section>
+    <section><h3>Günlük süre ve mola</h3>
+      <div id="sureler" class="dilim" role="group" aria-label="Günlük süre"><button data-dk="15">15 dk</button><button data-dk="30">30 dk</button><button data-dk="45">45 dk</button><button data-dk="60">60 dk</button></div>
+      <p class="kucuk" id="sureNot"></p><button id="ekSure">Bugün için 15 dakika ekle</button>
+      <p class="kucuk" id="molaNot"></p><button id="molaBitir" hidden>Molayı bitir</button></section>
+    <section id="yedek"><h3>Yedek</h3>
+      <p class="kucuk">İlerleme yalnızca bu cihazda durur. Tarayıcı verileri silinirse ya da cihaz değişirse kaybolur, yedekten geri gelir.</p>
+      <p id="yedekNot" aria-live="polite"></p>
+      <div class="iki"><button id="yedekAl">Yedek al</button><button id="yedekKopya">Yazı olarak kopyala</button></div>
+      <button id="yedekAc">Yedekten geri yükle</button>
+      <div id="yedekGiris" hidden><button id="yedekSec">Yedek dosyasını seç</button><input id="yedekDosya" type="file" accept=".txt,.json,text/plain,application/json" hidden><textarea id="yedekYazi" rows="3" spellcheck="false" autocomplete="off" aria-label="Yedek yazısı" placeholder="Ya da kopyaladığın yazıyı buraya yapıştır"></textarea></div>
+      <div id="yedekOnay" hidden><p id="yedekOzet"></p><div class="iki"><button id="yedekVazgec">Vazgeç</button><button id="yedekTamam" class="sari">Geri yükle</button></div></div>
+      <button id="yedekGeriAl" hidden>Geri yüklemeyi geri al</button></section>
+    <section><button id="muzik" class="anahtar" role="switch"><span>Müzik</span><i></i></button><button id="sifirla">İlerlemeyi sıfırla</button><p class="kucuk">Sıfırlayınca dersler ve seviyeler baştan başlar. Kahraman, hediyeler, bulunan harfler ve arkadaşlar durur.</p></section>
+    <p class="kucuk">Reklam yok. Bütün bilgiler yalnızca bu cihazda durur.</p>
+    <p class="kucuk">Zıpmır'ın sesi gerçek bir kişiye ait değil, yapay zekayla üretildi: Pocket TTS Turkish (wite-tech, CC BY 4.0), Kyutai Pocket TTS temelli. Oyun için inceltildi.</p>
+  </div>
+</div></section>
+
+<script src="three.min.js"></script>
+<script src="zipmir.js"></script>
+<script src="resimler.js"></script>
+<script src="dersler.js"></script>
+<script src="seviye.js"></script>
+<script src="yuz.js"></script>
+<script src="cocuk.js"></script>
+<script src="karakter.js"></script>
+<script src="dunya.js"></script>
+<script src="ses.js"></script>
+<script src="hayvan.js"></script>
+<script src="sesler.js"></script>
+<script src="kahraman.js"></script>
+<script src="hediye.js"></script>
+<script src="uyelik.js"></script>
+<script src="sure.js"></script>
+<script src="yol.js"></script>
+<script src="alfabe.js"></script>
+<script src="kart.js"></script>
+<script src="ucus.js"></script>
+<script src="oyun.js"></script>
+<script src="yedek.js"></script>
+<script src="veli.js"></script>
+</body>
+</html>

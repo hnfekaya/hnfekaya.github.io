@@ -74,6 +74,17 @@ function sekilYolu(g, id, r) {
 const HARF_RENK = [['#ff5a4d', '#c9323c'], ['#2b8cff', '#1a5fd0'], ['#a457e8', '#7433b8'], ['#2fb869', '#1c8a4b'], ['#ff8a1f', '#d9600c'], ['#12b5b0', '#0b8582'], ['#ff6fa5', '#cf3f7b'], ['#ffb700', '#d98a00'], ['#5b6ee8', '#3a49b8'], ['#8bbf1f', '#5f8a0d']];
 // Harfin kutudaki boyu ve yeri: üstünde işareti olan aşağı, altında çengeli olan yukarı kayar ki ortalansın
 const harfYeri = h => 'İÖÜĞ'.includes(h) ? [1.4, .57] : 'ÇŞ'.includes(h) ? [1.4, .38] : [1.5, .5];
+// Oyunda her karede çizilen nesneler bir kez çizilip saklanır, sonra resim olarak basılır: telefonda onlarca yol ve kırpma yerine tek işlem
+const kaliplar = new Map(); let kalipAlan = 0;
+function esyaKalip(g, id, r) {
+  const m = g.getTransform(), o = 2 ** (Math.ceil(Math.log2(Math.hypot(m.a, m.b)) * 4) / 4), k = id + '/' + r.toFixed(1) + '/' + o; let c = kaliplar.get(k); // büyüyüp küçülen nesnede kalıp her karede yenilenmesin diye ölçü basamaklı
+  if (c) { kaliplar.delete(k); kaliplar.set(k, c); } else {
+    c = document.createElement('canvas'); c.width = c.height = Math.ceil(r * 4 * o); const q = c.getContext('2d'); q.translate(c.width / 2, c.height / 2); q.scale(o, o); esyaCiz(q, id, r); kaliplar.set(k, c); kalipAlan += c.width ** 2;
+    for (const [e, x] of kaliplar) { if (kalipAlan < 5e6 || e === k) break; kaliplar.delete(e); kalipAlan -= x.width ** 2; x.width = 0; } // en çok 20 MB
+  }
+  const b = c.width / o; g.drawImage(c, -b / 2, -b / 2, b, b);
+}
+const kalipSil = () => { kaliplar.clear(); kalipAlan = 0; };
 function esyaCiz(g, id, r) {
   if (typeof CIZIM !== 'undefined' && CIZIM[id]) return cizimCiz(g, id, r);
   g.save(); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = CZ;

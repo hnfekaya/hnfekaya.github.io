@@ -33,7 +33,7 @@ const Kart = (() => {
     d.kartlar.forEach((k, i) => {
       const { x, y, b } = yer(d, i), on = k.u > .5, s = Math.abs(k.u * 2 - 1), z = k.es ? 1 + Math.max(0, .3 - (t - k.t)) * .5 : 1, r = b * .2; g.save(); g.translate(x, y + (k.es ? 0 : Math.sin(t * 2 + i) * 2)); g.scale(gir * z * Math.max(.04, s), gir * z);
       g.fillStyle = 'rgba(74,37,150,.22)'; g.beginPath(); g.roundRect(-b / 2, -b / 2 + 6, b, b, r); g.fill(); g.fillStyle = on ? k.es ? '#ffe9a3' : '#fff' : '#8a63e0'; g.beginPath(); g.roundRect(-b / 2, -b / 2, b, b, r); g.fill(); g.lineWidth = 5; g.strokeStyle = on ? k.es ? '#ffc52e' : '#d9ccf7' : '#6a3fca'; g.beginPath(); g.roundRect(-b / 2 + 2.5, -b / 2 + 2.5, b - 5, b - 5, r * .85); g.stroke();
-      if (on) { const id = G.B.D.nesne[k.i][0]; g.translate(0, BALON[id] ? -b * .06 : 0); esyaCiz(g, id, b * .31); }
+      if (on) { const id = G.B.D.nesne[k.i][0]; g.translate(0, BALON[id] ? -b * .06 : 0); esyaKalip(g, id, b * .31); }
       else { g.fillStyle = 'rgba(255,255,255,.55)'; g.scale(b / 100, b / 100); g.beginPath(); for (const [u, v, w, h] of [[0, 12, 17, 14], [-22, -6, 7, 9], [-8, -20, 7, 9], [8, -20, 7, 9], [22, -6, 7, 9]]) { g.moveTo(u + w, v); g.ellipse(u, v, w, h, 0, 0, 7); } g.fill(); }
       g.restore();
     });

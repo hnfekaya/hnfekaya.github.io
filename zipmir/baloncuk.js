@@ -36,7 +36,7 @@ const Baloncuk = (() => {
       g.save(); g.translate(yan ? x + Math.sin((t - b.yan) * 40) * 10 * yan : x, y + (1 - gir) * 240 - d.tamam ** 2 * 900); g.globalAlpha = Math.max(0, gir * (1 - d.tamam * 1.6));
       if (parla && b.i === d.hedef) { g.strokeStyle = '#ffc52e'; g.lineWidth = 7; g.beginPath(); g.arc(0, 0, r + 3 + Math.sin(t * 5) * 3, 0, 7); g.stroke(); }
       const q = g.createRadialGradient(-r * .25, -r * .3, r * .1, 0, 0, r); q.addColorStop(0, 'rgba(255,255,255,.95)'); q.addColorStop(.72, 'rgba(236,247,255,.9)'); q.addColorStop(1, 'rgba(150,214,255,.95)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke();
-      const id = G.B.D.nesne[b.i][0]; g.save(); g.translate(0, BALON[id] ? -r * .14 : 0); esyaCiz(g, id, r * .56); g.restore();
+      const id = G.B.D.nesne[b.i][0]; g.save(); g.translate(0, BALON[id] ? -r * .14 : 0); esyaKalip(g, id, r * .56); g.restore();
       g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.ellipse(-r * .56, -r * .56, r * .2, r * .1, -.8, 0, 7); g.fill(); g.beginPath(); g.arc(-r * .76, -r * .28, r * .06, 0, 7); g.fill(); g.restore();
     });
   }

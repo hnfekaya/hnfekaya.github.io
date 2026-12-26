@@ -21,9 +21,9 @@ const Ucus = (() => {
   const durus = t => ({ turn: .35, rot: Math.sin(t * 2.2) * .05, fl: [-13 + Math.sin(t * 4) * 6, -3], fr: [13 + Math.sin(t * 4 + 1.6) * 6, -6], hl: [-7, -104], hrr: [7, -104], kolYay: 66, tail: t * 4, eye: Math.sin(t * .8) > .5 ? 'mutlu' : 'acik', mouth: 'acik' });
   // Elden çıkan üç balon; karakterden önce çizilir
   function balonCiz(g, x, y, boy, t, renk) {
-    g.save(); g.translate(x, y - 158 * boy); g.scale(boy, boy); g.rotate(Math.sin(t * 1.7 + x * .002) * .06); renk.forEach((r, i) => { const u = (i - 1) * 34, v = -74 - (i === 1 ? 26 : 0); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, 6); g.quadraticCurveTo(u * .3, v * .5, u, v + 34); g.stroke(); g.save(); g.translate(u, v); g.rotate(u * .006); esyaCiz(g, r, 25); g.restore(); }); g.restore();
+    g.save(); g.translate(x, y - 158 * boy); g.scale(boy, boy); g.rotate(Math.sin(t * 1.7 + x * .002) * .06); renk.forEach((r, i) => { const u = (i - 1) * 34, v = -74 - (i === 1 ? 26 : 0); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, 6); g.quadraticCurveTo(u * .3, v * .5, u, v + 34); g.stroke(); g.save(); g.translate(u, v); g.rotate(u * .006); esyaKalip(g, r, 25); g.restore(); }); g.restore();
   }
   // Yolun sonunda bekleyen arkadaş
-  function arkadasCiz(g, B, t) { const x = B.son + 34, z = Math.abs(Math.sin(t * 4)) * (G.faz === 'bitis' ? 26 : 9); g.fillStyle = 'rgba(40,20,60,.2)'; g.beginPath(); g.ellipse(x, 3, 44, 8, 0, 0, 7); g.fill(); g.save(); g.translate(x, -50 - z); esyaCiz(g, ARKADAS[B.d][0], 48); g.restore(); }
+  function arkadasCiz(g, B, t) { const x = B.son + 34, z = Math.abs(Math.sin(t * 4)) * (G.faz === 'bitis' ? 26 : 9); g.fillStyle = 'rgba(40,20,60,.2)'; g.beginPath(); g.ellipse(x, 3, 44, 8, 0, 0, 7); g.fill(); g.save(); g.translate(x, -50 - z); esyaKalip(g, ARKADAS[B.d][0], 48); g.restore(); }
   return { kur, fizik, yuksel, durus, balonCiz, arkadasCiz, TAVAN };
 })();

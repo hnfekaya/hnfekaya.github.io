@@ -145,7 +145,7 @@ const KATMAN = [
 ];
 const katmanBellek = {};
 function katmanlar(d, olcek, gece) {
-  const o = Math.min(1.5, Math.max(.5, Math.round(olcek * 4) / 4)), k = d + '/' + o + (gece ? 'g' : '');
+  const o = Math.min(1.5, Math.max(.5, Math.round(olcek * 4) / 4)), ad = q => d + '/' + q + (gece ? 'g' : ''), k = ad(o); for (let q = o; q <= 1.5; q += .25) if (katmanBellek[ad(q)]) return katmanBellek[ad(q)]; // çizim hafifleyince büyük resimler yeniden yapılmaz
   if (!katmanBellek[k]) { const e = Object.keys(katmanBellek); if (e.length > 3) delete katmanBellek[e[0]]; } // telefonun belleği dolmasın: en çok dört dünya hazır durur
   return katmanBellek[k] ||= KATMAN[d].map((K, i) => { // uzak katmanlar küçük çizilir, büyütülünce yumuşar (alan derinliği)
     const c = document.createElement('canvas'), q = o * [.36, .55, .85][i]; c.width = KW * q; c.height = (KUP + KALT) * q;
@@ -153,6 +153,11 @@ function katmanlar(d, olcek, gece) {
     const tekrar = (dizi, f) => dizi.forEach(n => { for (const dx of [-KW, 0, KW]) { if (n[0] + dx < -460 || n[0] + dx > KW + 460) continue; g.save(); g.translate(dx, 0); f(n); g.restore(); } });
     K.ciz(g, tekrar); if (gece) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(38,24,110,.5)'; g.fillRect(0, 0, c.width, c.height); } return { c, p: K.p };
   });
+}
+const bulutKalip = {};
+function bulutBas(g, x, y, s, R) { // bulut iki kırpmalı bir çizimdir, her karede altı tanesi yerine bir kez çizilip basılır
+  const o = Math.min(2.5, Math.ceil(g.getTransform().a * 2.4) / 2), k = R + '/' + o, c = bulutKalip[k] ||= (() => { const c = document.createElement('canvas'); c.width = 170 * o; c.height = 90 * o; const q = c.getContext('2d'); q.scale(o, o); bulutCiz(q, 82, 60, 1, R); return c; })();
+  g.drawImage(c, x - 82 * s, y - 60 * s, 170 * s, 90 * s);
 }
 function bulutCiz(g, x, y, s, [a, b]) {
   g.save(); g.translate(x, y); g.scale(s, s); const yol = () => { g.beginPath(); for (const [u, v, r] of [[-46, 0, 24], [-14, -18, 34], [26, -10, 30], [56, 4, 20]]) { g.moveTo(u + r, v); g.arc(u, v, r, 0, 7); } g.rect(-48, 0, 106, 24); };
@@ -172,7 +177,7 @@ function arkaCiz(g, d, w, h, gy, cx, t, olcek, gece, yuk = 0) {
     g.fillStyle = D.gunes[1]; g.beginPath(); g.arc(sx, sy, R, 0, 7); g.fill(); g.fillStyle = D.gunes[0]; g.beginPath(); g.arc(sx + 7, sy - 7, R * .78, 0, 7); g.fill();
   }
   if ((d === 0 || d === 5) && !gece) { const kx = w * .42 - cx * .02 % 60, ky = gy - 40, kr = Math.min(w * .62, 430); g.globalAlpha = .5; ['#ff8f8f', '#ffc06b', '#ffe987', '#a6e59a', '#8fd0ff', '#c3a6ff'].forEach((r, i) => { g.strokeStyle = r; g.lineWidth = 15; g.beginPath(); g.arc(kx, ky, kr - i * 14, Math.PI, 0); g.stroke(); }); g.globalAlpha = 1; }
-  if (!uzay && !deniz) for (let i = 0; i < 6; i++) { const W = w + 320, x = ((rnd(i + 3) * W + i * 210 - cx * (.03 + i * .008) - t * (4 + i)) % W + W) % W - 160; bulutCiz(g, x, gy - 330 - rnd(i + 8) * Math.max(240, gy - 460), .62 + rnd(i) * .6, gece ? ['#8d7fd0', '#6a5bb5'] : D.bulut); }
+  if (!uzay && !deniz) for (let i = 0; i < 6; i++) { const W = w + 320, x = ((rnd(i + 3) * W + i * 210 - cx * (.03 + i * .008) - t * (4 + i)) % W + W) % W - 160; bulutBas(g, x, gy - 330 - rnd(i + 8) * Math.max(240, gy - 460), .62 + rnd(i) * .6, gece ? ['#8d7fd0', '#6a5bb5'] : D.bulut); }
   for (const K of katmanlar(d, olcek, gece)) { let x = -((cx * K.p) % KW); if (x > 0) x -= KW; for (; x < w; x += KW) g.drawImage(K.c, x - 1, gy - KUP + yuk * (.5 + K.p * .8), KW + 2, KUP + KALT); }
 }
 // Zemin: x0..x1 arası toprak

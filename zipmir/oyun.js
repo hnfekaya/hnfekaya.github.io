@@ -3,11 +3,11 @@ const cv = $('#tuval'), g = cv.getContext('2d');
 let VW = 520, VH = 900, S = 1, GY = 640;
 // YAN: ekran belirgin yatay (stil.css'teki min-aspect-ratio: 5/4 ile aynı sınır). Dünya yakından çizilir, duraklarda karakterler solda, dokunulacak şeyler sağda durur.
 // UST: üstteki düğme sırasının altı, oyun ölçüsünde
-let YAN = false, UST = 160;
+let YAN = false, UST = 160, kademe = 0; // kademe: yavaş telefonda çizim kaç basamak hafifledi (hizBak)
 const YAZI = '"Baloo 2", "Comic Sans MS", sans-serif';
 function boyutla() {
   // Ölçü sayfadan değil tuvalden alınır: iPhone yan çevrilince innerHeight bir süre eski boyu söyleyebiliyor
-  const w = cv.clientWidth || innerWidth || 390, h = cv.clientHeight || innerHeight || 780, d = Math.min(devicePixelRatio || 1, 2), dik = h > w; YAN = w >= h * 1.25;
+  const w = cv.clientWidth || innerWidth || 390, h = cv.clientHeight || innerHeight || 780, d = Math.min(devicePixelRatio || 1, [2, 1.5, 1.25][kademe]), dik = h > w; YAN = w >= h * 1.25;
   const s = YAN ? h / (Math.min(640, Math.max(450, h * .35 + 320)) * (['oyun', 'bitti'].includes(G.ekran) && G.B?.ucus ? 1.22 : 1)) : Math.min(w / (dik ? 480 : 520), h / 720), W = Math.round(w * d), H = Math.round(h * d);
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } S = s * d; VW = w / s; VH = h / s; GY = VH * (YAN ? .86 : dik ? .83 : .79); UST = YAN ? (h > 560 ? 90 : 68) / s : 160 / s;
 }
@@ -265,10 +265,10 @@ const ELMA_YERI = [[[0, 0]], [[-.4, 0], [.4, 0]], [[0, -.38], [-.4, .3], [.4, .3
 function levhaCiz(g, d, t) {
   const y = levhaYeri(d), gir = Math.min(1, d.t * 4), r = y.r, id = G.B.D.nesne[d.hedef][0]; g.save(); g.translate(y.x, y.y); g.scale(gir, gir);
   g.fillStyle = 'rgba(74,37,150,.2)'; g.beginPath(); g.roundRect(-r, -r + 7, r * 2, r * 2, r * .42); g.fill(); g.fillStyle = '#7b4fd6'; g.beginPath(); g.roundRect(-r, -r, r * 2, r * 2, r * .42); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(-r + 7, -r + 7, r * 2 - 14, r * 2 - 14, r * .36); g.fill();
-  if (d.tur === 'golge') { if (d.kap) esyaCiz(g, id, r * .6); else golgeCiz(g, id, r * .6); }
-  else if (d.tur === 'bellek') { if (d.acT === undefined || d.kap || t - (d.goster ?? -9) < 1.8) { g.save(); g.translate(0, BALON[id] ? -r * .14 : 0); esyaCiz(g, id, r * .6); g.restore(); } else { g.fillStyle = '#7b4fd6'; g.font = `800 ${r * 1.3}px ${YAZI}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 0, r * .1); g.textBaseline = 'alphabetic'; } }
-  else if (d.tur === 'kac') ELMA_YERI[d.hedef].forEach(([a, b], i, L) => { g.save(); g.translate(a * r, b * r); const k = 1 + .1 * Math.max(0, Math.sin(t * 4 - i * .9)); g.scale(k, k); esyaCiz(g, 'elma', r * (L.length < 3 ? .34 : L.length < 6 ? .26 : .2)); g.restore(); });
-  else esyaCiz(g, d.levha, r * .6);
+  if (d.tur === 'golge') { if (d.kap) esyaKalip(g, id, r * .6); else golgeCiz(g, id, r * .6); }
+  else if (d.tur === 'bellek') { if (d.acT === undefined || d.kap || t - (d.goster ?? -9) < 1.8) { g.save(); g.translate(0, BALON[id] ? -r * .14 : 0); esyaKalip(g, id, r * .6); g.restore(); } else { g.fillStyle = '#7b4fd6'; g.font = `800 ${r * 1.3}px ${YAZI}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 0, r * .1); g.textBaseline = 'alphabetic'; } }
+  else if (d.tur === 'kac') ELMA_YERI[d.hedef].forEach(([a, b], i, L) => { g.save(); g.translate(a * r, b * r); const k = 1 + .1 * Math.max(0, Math.sin(t * 4 - i * .9)); g.scale(k, k); esyaKalip(g, 'elma', r * (L.length < 3 ? .34 : L.length < 6 ? .26 : .2)); g.restore(); });
+  else esyaKalip(g, d.levha, r * .6);
   g.restore();
 }
 function secenekDokun(vx, vy) {
@@ -289,7 +289,7 @@ function bitir() {
 }
 
 // ---- Döngü ----
-let sonT = 0;
+let sonT = 0, yolCubugu = '';
 function adim(dt) {
   G.t += dt; for (const z of zamanlar.slice()) { z.t -= dt; if (z.t <= 0) { zamanlar.splice(zamanlar.indexOf(z), 1); z.f(); } }
   if (G.ekran === 'oyun' && G.B) {
@@ -298,7 +298,7 @@ function adim(dt) {
     ipucuBak(); if (!G.ipucu) { for (let i = 0; i < 2; i++) fizik(dt / 2); kahramanIzle(dt); }
     const orta = G.faz !== 'kos', ikili = kahramanVar(), gv = G.faz === 'soru' && G.durak?.govde, hx = gv ? VW / 2 + AR.ara : YAN && orta && G.faz !== 'hareket' ? (G.faz === 'bitis' ? Math.max(185, KENAR() - 35) : KENAR()) : G.faz === 'bitis' ? Math.max(VW * (ikili ? .4 : .27), VW / 2 - 190) : orta ? VW / 2 + (ikili ? (G.faz === 'hareket' ? 64 : 48) : 0) - (YAN ? VW * .05 : 0) : Math.min(VW * .32, 280), ust = YAN ? UST + 6 : 190, hz = gv ? Math.min(2.7, (GY - (YAN ? ust : 215)) / 158, VW / (YAN ? 375 : 150)) : G.faz === 'hareket' ? Math.min(ikili ? 1.8 : 1.95, (GY - ust) / 175, VW / (ikili ? 300 : 230)) : G.faz === 'bitis' ? 1.08 : 1;
     G.ox += (hx - G.ox) * Math.min(1, dt * 4); G.z += (hz - G.z) * Math.min(1, dt * 4); G.boy += ((orta ? 1 : KOSU_BOY()) - G.boy) * Math.min(1, dt * 4); G.cx = O.x - G.ox; kameraYuksel(dt);
-    $('#yol i').style.transform = `scaleX(${Math.min(1, O.x / (G.B.son - 130))})`;
+    const yolda = Math.min(1, O.x / (G.B.son - 130)).toFixed(3); if (yolda !== yolCubugu) $('#yol i').style.transform = `scaleX(${yolCubugu = yolda})`;
   }
   G.parca = G.parca.filter(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.tip ? 700 : 260) * dt; if (p.tip === 'k') { p.vx *= .985; p.vy = Math.min(p.vy, 170); } return p.t < p.omur; });
   G.yazi = G.yazi.filter(y => (y.t += dt) < (y.sure || 1.5)); if (G.yem) G.yem = G.yem.filter(y => (y.t += dt) < 1.4);
@@ -377,6 +377,8 @@ function havaCiz(d, cx, t) {
   }
   if (d === 7 || G.gece) { const u = t % 6 / .9; if (u < 1) { const x = VW * (.9 - rnd(Math.floor(t / 6)) * .5) - u * 220, y = 90 + rnd(Math.floor(t / 6) + 9) * 120 + u * 90; g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineWidth = 4; g.globalAlpha = 1 - u; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 60, y - 25); g.stroke(); g.globalAlpha = 1; } }
 }
+// Karakterin duracağı yer: karakterlerCiz'e verilecek dönüşüm
+function yerle(x, y, sx, sy = sx, r = 0) { g.save(); g.translate(x, y); g.scale(sx, sy); if (r) g.rotate(r); const m = g.getTransform(); g.restore(); return m; }
 function ciz() {
   g.setTransform(S, 0, 0, S, 0, 0); const t = G.t, d = G.d, B = G.B, oyunda = G.ekran === 'oyun' || G.ekran === 'bitti';
   if (!oyunda) return sahneCiz(t);
@@ -387,30 +389,30 @@ function ciz() {
   const sol = cx - 60, sag = cx + VW + 60, gor = (x, r = 80) => x > sol - r && x < sag + r;
   for (const [a, b] of B.su) if (b > sol && a < sag) { g.fillStyle = DUNYA[d].su; g.fillRect(a - 14, 34, b - a + 28, alt + 40); }
   let x = -900; for (const [a, b] of [...B.su, [B.son + 2400, 0]]) { zeminCiz(g, d, x, a, sol, sag, alt); x = b; }
-  evCiz(B.son + 60); const suda = p => B.su.some(([a, b]) => p.x > a && p.x + p.w < b); for (const p of B.plat) if (gor(p.x + p.w / 2, p.w)) platCiz(p, d, suda(p)); for (const e of B.engel) if (gor(e.x)) engelCiz(e, d, t);
-  for (const m of B.mama) if (!m.al && gor(m.x)) { g.save(); g.translate(m.x, m.y + Math.sin(t * 3.5 + m.x * .02) * 4); g.rotate(-.12); esyaCiz(g, 'balik', 15); g.restore(); }
-  for (const n of B.nesne) if (!n.al && gor(n.x)) { g.save(); g.translate(n.x, n.y + Math.sin(t * 2.6 + n.x) * 5); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(0, 0, 51 + Math.sin(t * 4) * 2, 0, 7); g.fill(); esyaCiz(g, B.D.nesne[n.i][0], 33); g.restore(); }
-  for (const n of B.boncuk) if (!n.al && gor(n.x)) { g.save(); g.translate(n.x, n.y + Math.sin(t * 2.6) * 6); g.rotate(t * .8); g.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 8; i++) { g.rotate(Math.PI / 4); g.beginPath(); g.moveTo(-5, 28); g.lineTo(0, 42); g.lineTo(5, 28); g.fill(); } g.rotate(-t * .8); esyaCiz(g, 'boncuk', 23); g.restore(); }
-  if (B.harf.x && !B.harf.al && gor(B.harf.x)) { const n = B.harf; g.save(); g.translate(n.x, n.y + Math.sin(t * 2.6) * 6); g.save(); g.rotate(t * .6); g.fillStyle = 'rgba(255,214,70,.85)'; for (let i = 0; i < 10; i++) { g.rotate(Math.PI / 5); g.beginPath(); g.moveTo(-8, 44); g.lineTo(0, 66 + Math.sin(t * 5 + i) * 4); g.lineTo(8, 44); g.fill(); } g.restore(); g.fillStyle = 'rgba(255,250,220,.9)'; g.beginPath(); g.arc(0, 0, 50, 0, 7); g.fill(); esyaCiz(g, 'h' + n.h, 34); g.restore(); }
+  if (gor(B.son + 60, 200)) evCiz(B.son + 60); const suda = p => B.su.some(([a, b]) => p.x > a && p.x + p.w < b); for (const p of B.plat) if (gor(p.x + p.w / 2, p.w)) platCiz(p, d, suda(p)); for (const e of B.engel) if (gor(e.x)) engelCiz(e, d, t);
+  for (const m of B.mama) if (!m.al && gor(m.x)) { g.save(); g.translate(m.x, m.y + Math.sin(t * 3.5 + m.x * .02) * 4); g.rotate(-.12); esyaKalip(g, 'balik', 15); g.restore(); }
+  for (const n of B.nesne) if (!n.al && gor(n.x)) { g.save(); g.translate(n.x, n.y + Math.sin(t * 2.6 + n.x) * 5); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(0, 0, 51 + Math.sin(t * 4) * 2, 0, 7); g.fill(); esyaKalip(g, B.D.nesne[n.i][0], 33); g.restore(); }
+  for (const n of B.boncuk) if (!n.al && gor(n.x)) { g.save(); g.translate(n.x, n.y + Math.sin(t * 2.6) * 6); g.rotate(t * .8); g.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 8; i++) { g.rotate(Math.PI / 4); g.beginPath(); g.moveTo(-5, 28); g.lineTo(0, 42); g.lineTo(5, 28); g.fill(); } g.rotate(-t * .8); esyaKalip(g, 'boncuk', 23); g.restore(); }
+  if (B.harf.x && !B.harf.al && gor(B.harf.x)) { const n = B.harf; g.save(); g.translate(n.x, n.y + Math.sin(t * 2.6) * 6); g.save(); g.rotate(t * .6); g.fillStyle = 'rgba(255,214,70,.85)'; for (let i = 0; i < 10; i++) { g.rotate(Math.PI / 5); g.beginPath(); g.moveTo(-8, 44); g.lineTo(0, 66 + Math.sin(t * 5 + i) * 4); g.lineTo(8, 44); g.fill(); } g.restore(); g.fillStyle = 'rgba(255,250,220,.9)'; g.beginPath(); g.arc(0, 0, 50, 0, 7); g.fill(); esyaKalip(g, 'h' + n.h, 34); g.restore(); }
   if (B.ucus) Ucus.arkadasCiz(g, B, t);
   if (!O.su) { let zy = ustteMi(O.x, B) ? 0 : null; for (const p of B.plat) if (O.x > p.x && O.x < p.x + p.w && O.y <= p.y + 4) zy = p.y; if (zy !== null) { const k = Math.max(.3, 1 - (zy - O.y) / 420); g.fillStyle = `rgba(40,20,60,${.24 * k})`; g.beginPath(); g.ellipse(O.x, zy + 3, 40 * k, 7 * k, 0, 0, 7); g.fill(); } }
   if (B.ucus && G.faz === 'kos') { if (kahramanVar() && AR.n && !AR.n.yer) Ucus.balonCiz(g, AR.x, AR.y, KBOY * G.boy, t + .35, ['turuncu', 'mor', 'yesil']); if (!O.yer) Ucus.balonCiz(g, O.x, O.y, G.boy, t, ['kirmizi', 'sari', 'mavi']); }
-  if (kahramanVar() && AR.n) { const n = AR.n; if (!n.su) { g.fillStyle = 'rgba(40,20,60,.2)'; if (ustteMi(AR.x, B)) { g.beginPath(); g.ellipse(AR.x, 3, 34, 6, 0, 0, 7); g.fill(); } } g.save(); g.translate(AR.x, AR.y); g.scale(KBOY * G.boy, KBOY * G.boy); karakterCiz(g, kahramanDurus(), K.avatar); g.restore(); }
-  if (!(O.muaf > 0 && O.carp <= .3 && Math.floor(t * 14) % 2)) { g.save(); g.translate(O.x, O.y); g.scale((1 + O.sq) * G.boy, (1 - O.sq) * G.boy); if (O.carp > .3) g.rotate(Math.sin(O.carp * 22) * .16); karakterCiz(g, durusSec()); g.restore(); }
+  const L = []; if (kahramanVar() && AR.n) { const n = AR.n; if (!n.su) { g.fillStyle = 'rgba(40,20,60,.2)'; if (ustteMi(AR.x, B)) { g.beginPath(); g.ellipse(AR.x, 3, 34, 6, 0, 0, 7); g.fill(); } } L.push([kahramanDurus(), K.avatar, yerle(AR.x, AR.y, KBOY * G.boy)]); }
+  if (!(O.muaf > 0 && O.carp <= .3 && Math.floor(t * 14) % 2)) L.push([durusSec(), null, yerle(O.x, O.y, (1 + O.sq) * G.boy, (1 - O.sq) * G.boy, O.carp > .3 ? Math.sin(O.carp * 22) * .16 : 0)]); if (L.length) karakterlerCiz(g, L);
   for (const [a, b] of B.su) if (b > sol && a < sag) suCiz(g, d, a, b, t, alt);
-  for (const p of G.parca) { const k = 1 - p.t / p.omur; if (p.tip === 'balik') { g.save(); g.translate(p.x, p.y); g.rotate(p.t * 7); esyaCiz(g, 'balik', p.r); g.restore(); } else if (p.tip === 'k') { g.save(); g.translate(p.x, p.y); g.rotate(p.a + p.t * 5); g.scale(1, Math.cos(p.t * 9 + p.a)); g.globalAlpha = Math.min(1, k * 3); g.fillStyle = p.renk; g.fillRect(-p.r / 2, -p.r * .8, p.r, p.r * 1.6); g.restore(); } else { g.globalAlpha = k; g.fillStyle = p.renk; g.beginPath(); g.arc(p.x, p.y, p.r * (.5 + k * .5), 0, 7); g.fill(); g.globalAlpha = 1; } }
+  for (const p of G.parca) { const k = 1 - p.t / p.omur; if (p.tip === 'balik') { g.save(); g.translate(p.x, p.y); g.rotate(p.t * 7); esyaKalip(g, 'balik', p.r); g.restore(); } else if (p.tip === 'k') { g.save(); g.translate(p.x, p.y); g.rotate(p.a + p.t * 5); g.scale(1, Math.cos(p.t * 9 + p.a)); g.globalAlpha = Math.min(1, k * 3); g.fillStyle = p.renk; g.fillRect(-p.r / 2, -p.r * .8, p.r, p.r * 1.6); g.restore(); } else { g.globalAlpha = k; g.fillStyle = p.renk; g.beginPath(); g.arc(p.x, p.y, p.r * (.5 + k * .5), 0, 7); g.fill(); g.globalAlpha = 1; } }
   g.textAlign = 'center'; g.lineJoin = 'round'; for (const y of G.yazi) {
     const k = Math.min(1, y.t * 6), s = k * (1 + Math.max(0, .25 - y.t) * .8); g.save(); g.translate(Math.max(cx + (y.harf ? 150 : 110) + (YAN ? 75 : 0), y.x), Math.max((YAN ? UST + (y.harf ? 150 : 52) : y.harf ? 330 : 230) - GY - G.cy, Math.min(y.y, O.y - 172 * G.boy)) - y.t * 20); g.scale(s, s); g.globalAlpha = Math.min(1, ((y.sure || 1.5) - y.t) * 3);
-    if (y.harf) for (const [x, id] of [[-52, 'h' + y.harf], [52, y.resim]]) { g.save(); g.translate(x, -92); g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 50, 0, 7); g.fill(); esyaCiz(g, id, 33); g.restore(); }
+    if (y.harf) for (const [x, id] of [[-52, 'h' + y.harf], [52, y.resim]]) { g.save(); g.translate(x, -92); g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 50, 0, 7); g.fill(); esyaKalip(g, id, 33); g.restore(); }
     g.font = `800 54px ${YAZI}`; g.lineWidth = 11; g.strokeStyle = '#7b4fd6'; g.strokeText(y.yazi, 0, 0); g.fillStyle = '#fff'; g.fillText(y.yazi, 0, 0); g.restore();
   }
   g.restore();
   if (G.durak) OYUN_DURAK[G.faz]?.ciz(g, G.durak, t);
   if (G.faz === 'soru' && G.durak?.govde) { // ipucu halkası: 6 saniye sonra ya da yanlıştan sonra yanıp söner; doğruysa yıldızlanır
     const q = G.durak, id = B.D.nesne[q.hedef][0], ip = q.t > 6 || Object.keys(q.yanlis).length; g.lineCap = 'round';
-    if (q.kap) { const u = q.sevinT; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + u, r = 24 + u * 70; g.globalAlpha = Math.max(0, 1 - u * .8); g.save(); g.translate(q.yer.x + Math.cos(a) * r, q.yer.y + Math.sin(a) * r); g.rotate(a); esyaCiz(g, 'yildiz', 11); g.restore(); } g.globalAlpha = 1; }
+    if (q.kap) { const u = q.sevinT; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + u, r = 24 + u * 70; g.globalAlpha = Math.max(0, 1 - u * .8); g.save(); g.translate(q.yer.x + Math.cos(a) * r, q.yer.y + Math.sin(a) * r); g.rotate(a); esyaKalip(g, 'yildiz', 11); g.restore(); } g.globalAlpha = 1; }
     else if (ip) for (const p of GOVDE[id]) { const y = govdeYeri(p), k = .5 + .5 * Math.sin(t * 5); g.globalAlpha = .5 + k * .5; g.strokeStyle = '#ffc52e'; g.lineWidth = 7; g.beginPath(); g.arc(y.x, y.y, ({ v_burun: 8, v_agiz: 12 }[id] || 15) * G.z * KBOY + k * 5, 0, 7); g.stroke(); g.globalAlpha = 1; }
-  } else if (G.faz === 'soru' && G.durak) { const q = G.durak, q0 = q.tur === 'bellek' ? (q.acT === undefined ? -1 : q.t - q.acT) : q.t; if (q.levha) levhaCiz(g, q, t); q.sec.forEach((s, i) => { const y = secenekYeri(q, i), gir = Math.min(1, Math.max(0, q0 * 3.5 - i * .35)), yan = q.yanlis[s], son = q.kap && s !== q.hedef; if (son || !gir) return; g.save(); g.translate(y.x + (yan ? Math.sin((t - yan) * 40) * 10 * Math.max(0, 1 - (t - yan) * 2.5) : 0), y.y); const b = gir * (q.kap ? 1.12 + Math.sin(q.sevinT * 9) * .06 : 1); g.scale(b, b); g.globalAlpha = yan ? .42 : 1; g.beginPath(); g.arc(0, 0, y.r + 9, 0, 7); g.fillStyle = 'rgba(74,37,150,.2)'; g.save(); g.translate(0, 7); g.fill(); g.restore(); g.fillStyle = '#fff'; g.fill(); g.beginPath(); g.arc(0, 0, y.r + 1, 0, 7); g.fillStyle = q.kap ? '#ffe9a3' : '#f1eaff'; g.fill(); g.translate(0, BALON[G.B.D.nesne[s][0]] ? -y.r * .14 : 0); esyaCiz(g, G.B.D.nesne[s][0], y.r * .6); g.restore(); }); }
+  } else if (G.faz === 'soru' && G.durak) { const q = G.durak, q0 = q.tur === 'bellek' ? (q.acT === undefined ? -1 : q.t - q.acT) : q.t; if (q.levha) levhaCiz(g, q, t); q.sec.forEach((s, i) => { const y = secenekYeri(q, i), gir = Math.min(1, Math.max(0, q0 * 3.5 - i * .35)), yan = q.yanlis[s], son = q.kap && s !== q.hedef; if (son || !gir) return; g.save(); g.translate(y.x + (yan ? Math.sin((t - yan) * 40) * 10 * Math.max(0, 1 - (t - yan) * 2.5) : 0), y.y); const b = gir * (q.kap ? 1.12 + Math.sin(q.sevinT * 9) * .06 : 1); g.scale(b, b); g.globalAlpha = yan ? .42 : 1; g.beginPath(); g.arc(0, 0, y.r + 9, 0, 7); g.fillStyle = 'rgba(74,37,150,.2)'; g.save(); g.translate(0, 7); g.fill(); g.restore(); g.fillStyle = '#fff'; g.fill(); g.beginPath(); g.arc(0, 0, y.r + 1, 0, 7); g.fillStyle = q.kap ? '#ffe9a3' : '#f1eaff'; g.fill(); g.translate(0, BALON[G.B.D.nesne[s][0]] ? -y.r * .14 : 0); esyaKalip(g, G.B.D.nesne[s][0], y.r * .6); g.restore(); }); }
 }
 // Menü ekranları: karakterler, sayfadaki boş alana (.sahne) sığacak boyda çizilir
 const RESIM = {}; for (const k of ['uyuma']) { RESIM[k] = new Image(); RESIM[k].src = k + '.webp'; }
@@ -429,7 +431,7 @@ function sahneCiz(t) {
     const gr = g.createRadialGradient(y.x, y.y - y.h * .5, 20, y.x, y.y - y.h * .5, Math.max(VW, VH) * .7); gr.addColorStop(0, '#f6f0ff'); gr.addColorStop(1, '#c4adf5'); g.fillStyle = gr; g.fillRect(0, 0, VW, VH);
     g.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 14; i++) { g.save(); g.translate(rnd(i) * VW, rnd(i + 30) * VH); g.rotate(rnd(i + 60) * 6); g.scale(.5 + rnd(i + 9) * .5, .5 + rnd(i + 9) * .5); g.beginPath(); for (const [a, b, r, q] of [[0, 10, 17, 14], [-22, -6, 7, 9], [-8, -20, 7, 9], [8, -20, 7, 9], [22, -6, 7, 9]]) { g.moveTo(a + r, b); g.ellipse(a, b, r, q, 0, 0, 7); } g.fill(); g.restore(); }
   } else { arkaCiz(g, G.d, VW, VH, y.y, cx, t, S, G.gece); g.save(); g.translate(-cx, y.y); zeminCiz(g, G.d, cx - 200, cx + VW + 200, cx, cx + VW, VH - y.y + 40); g.restore(); }
-  const golge = (x, r) => { g.fillStyle = 'rgba(60,30,110,.2)'; g.beginPath(); g.ellipse(x, y.y + 3, r, r * .17, 0, 0, 7); g.fill(); }, kisi = (x, m, poz, av) => { golge(x, 42 * m); g.save(); g.translate(x, y.y); g.scale(m, m); karakterCiz(g, poz, av); g.restore(); };
+  const golge = (x, r) => { g.fillStyle = 'rgba(60,30,110,.2)'; g.beginPath(); g.ellipse(x, y.y + 3, r, r * .17, 0, 0, 7); g.fill(); }, L = [], kisi = (x, m, poz, av) => { golge(x, 42 * m); L.push([poz, av, yerle(x, y.y, m)]); }, kisiler = () => { if (L.length) karakterlerCiz(g, L.splice(0)); };
   const zip = G.ziplaT > 0 ? HAREKET.zipla(1 - G.ziplaT) : null;
   if (G.ekran === 'uyku' || G.ekran === 'mola') {
     const R = RESIM.uyuma, w = Math.min(y.w * .82, (y.h - 24) * 1.36, 460), h = w * 320 / 454, n = 1 + Math.sin(t * 1.6) * .012;
@@ -440,20 +442,26 @@ function sahneCiz(t) {
     kisi(y.x, m, zip || (G.sevinc > 0 ? DURUSLAR.sevin(t) : DURUSLAR.selam(t)), KH.A);
   } else if (A) {
     const m = Math.min(y.h / 172, y.w / 275, 2.6), sev = G.ekran === 'tanisma', s = 60 * m; const dy = (t * .8) % 6;
-    const X = y.x + 9 * m, kol = G.ekran === 'koleksiyon', yem = kol && G.yem?.length ? G.yem : null; kisi(X + s, m * .93, zip || (kol ? (G.sevinc > 0 ? DURUSLAR.sevin(t) : DURUSLAR.selam(t + 1)) : sev ? DURUSLAR.sevin(t + .3) : dy > 4.5 ? DURUSLAR.sevin(t) : DURUSLAR.selam(t + 1)), A); kisi(X - s, m, zip || (yem ? { ...DURUSLAR.bekle(t), look: [.6, 0], eye: yem.some(q => q.t < .5) ? 'acik' : 'mutlu', mouth: yem.some(q => q.t < .5) || Math.sin(t * 22) > 0 ? 'acik' : 'gulus' } : sev ? DURUSLAR.sevin(t) : dy > 1.5 && dy < 3 ? DURUSLAR.sevin(t) : DURUSLAR.selam(t)));
+    const X = y.x + 9 * m, kol = G.ekran === 'koleksiyon', yem = kol && G.yem?.length ? G.yem : null; kisi(X + s, m * .93, zip || (kol ? (G.sevinc > 0 ? DURUSLAR.sevin(t) : DURUSLAR.selam(t + 1)) : sev ? DURUSLAR.sevin(t + .3) : dy > 4.5 ? DURUSLAR.sevin(t) : DURUSLAR.selam(t + 1)), A); kisi(X - s, m, zip || (yem ? { ...DURUSLAR.bekle(t), look: [.6, 0], eye: yem.some(q => q.t < .5) ? 'acik' : 'mutlu', mouth: yem.some(q => q.t < .5) || Math.sin(t * 22) > 0 ? 'acik' : 'gulus' } : sev ? DURUSLAR.sevin(t) : dy > 1.5 && dy < 3 ? DURUSLAR.sevin(t) : DURUSLAR.selam(t))); kisiler();
     for (const q of yem || []) if (q.t < .5) { const u = q.t / .5, bx = y.x + y.w * .42, ax = X - s + 4 * m, ay = y.y - 76 * m; g.save(); g.translate(bx + (ax - bx) * u, y.y + (ay - y.y) * u - Math.sin(u * Math.PI) * 70 * m); g.rotate(Math.PI + .5 - u); g.scale(1, -1); const b = (1 - u * .45) * 17 * m; esyaCiz(g, 'balik', b); g.restore(); }
   } else kisi(y.x, Math.min(y.h / 165, y.w / 190, 2.8), zip || DURUSLAR.selam(t));
-  for (const p of G.parca) if (p.tip === 'k') { g.save(); g.translate(p.x, p.y + y.y); g.rotate(p.a + p.t * 5); g.scale(1, Math.cos(p.t * 9 + p.a)); g.globalAlpha = Math.min(1, (1 - p.t / p.omur) * 3); g.fillStyle = p.renk; g.fillRect(-p.r / 2, -p.r * .8, p.r, p.r * 1.6); g.restore(); }
+  kisiler(); for (const p of G.parca) if (p.tip === 'k') { g.save(); g.translate(p.x, p.y + y.y); g.rotate(p.a + p.t * 5); g.scale(1, Math.cos(p.t * 9 + p.a)); g.globalAlpha = Math.min(1, (1 - p.t / p.omur) * 3); g.fillStyle = p.renk; g.fillRect(-p.r / 2, -p.r * .8, p.r, p.r * 1.6); g.restore(); }
   g.restore();
 }
-// Yavaş telefonda çizimi kademe kademe hafiflet
-let yavas = 0, olcum = 0, kademe = 0;
-function hizBak(ham) { if (!Uc || kademe > 1 || document.hidden || ham > .5) return; olcum++; if (ham > (G.ekran === 'oyun' ? .03 : .045)) yavas++; if (olcum >= 90) { if (yavas > 45) Uc.kalite(++kademe); olcum = yavas = 0; } }
+// Yavaş telefonda çizimi kademe kademe hafiflet: 90 karenin ortancası 45 karenin altında kalıyorsa bir basamak iner (çözünürlük, tüy, gölge).
+// İki basamak da hızlandırmadıysa sorun çizim değildir: iPhone pil tasarrufunda sayfaları 30 karede tutar. O zaman güzel görüntüye döner.
+let olcum = [], ilkHiz = 0, hizTamam = false;
+const kademeYaz = k => { kademe = k; Uc.kalite(k); boyutla(); };
+function hizBak(ham) {
+  if (!Uc || hizTamam || document.hidden || G.ekran !== 'oyun' || G.dur || ham > .5) return; olcum.push(ham); if (olcum.length < 90) return;
+  const orta = olcum.sort((a, b) => a - b)[45]; olcum = []; if (orta < .022) return;
+  if (kademe < 2) { if (!kademe) ilkHiz = orta; return kademeYaz(kademe + 1); } hizTamam = true; if (orta > ilkHiz * .9) kademeYaz(0);
+}
 // Telefon boşuna ısınmasın: menüler saniyede 30 kare çizilir, 120 Hz ekranda oyun 60 karede kalır (sayılar: iki çizim arası en az milisaniye)
 function dongu(ms) {
   requestAnimationFrame(dongu); if (ms - sonT < (G.ekran === 'oyun' ? 10.5 : 30)) return;
   const ham = (ms - sonT) / 1000 || 0, dt = Math.min(.13, ham); sonT = ms; hizBak(ham); Sure.say(ham); if (G.sevinc > 0) G.sevinc -= dt;
-  if (!G.dur && !document.hidden) { if (G.ziplaT > 0) G.ziplaT -= dt * 1.1; for (let k = dt; k > 0; k -= .035) adim(Math.min(k, .035)); ciz(); }
+  if (!G.dur && !document.hidden) { if (G.ziplaT > 0) G.ziplaT -= dt * 1.1; for (let k = dt; k > 0; k -= .035) adim(Math.min(k, .035)); ciz(); if (G.ekran === 'oyun' ? G.faz !== 'kos' : !['acilis', 'kahraman'].includes(G.ekran)) Uc?.isit(K.avatar); }
 }
 
 // ---- Ekranlar ----
@@ -515,7 +523,7 @@ function dokun(e) {
 cv.addEventListener('pointerdown', dokun); $('#ipucu').addEventListener('pointerdown', dokun);
 addEventListener('keydown', e => { if (e.target.closest?.('button,textarea,select,input')) return; if ([' ', 'ArrowUp'].includes(e.key) && !e.repeat) { e.preventDefault(); Ses.basla(); if (G.faz !== 'soru') zipla(); } if (['1', '2', '3'].includes(e.key) && G.faz === 'soru' && G.durak) { const y = secenekYeri(G.durak, +e.key - 1); secenekDokun(y.x, y.y); } if (e.key === 'Escape') duraklat(!G.dur); });
 addEventListener('visibilitychange', () => { if (document.hidden) { if (G.ekran === 'oyun') duraklat(true); else Ses.beklet(true); } else if (G.ekran !== 'oyun') Ses.beklet(false); });
-document.fonts?.load(`800 40px "Baloo 2"`, 'Zıpmır Üçgen Çiğ 123').catch(() => { });
+document.fonts?.load(`800 40px "Baloo 2"`, 'Zıpmır Üçgen Çiğ 123').then(kalipSil, () => { }); // yazı tipi inmeden saklanan harfler yeniden çizilir
 window.claude?.hot?.snapshot?.(() => ({ e: G.ekran === 'acilis' ? 'acilis' : 'harita' }));
 const ac = v => goster(v?.e === 'harita' ? 'harita' : 'acilis'); if (window.claude?.hot?.ready) window.claude.hot.ready(ac); else ac(window.claude?.hot?.data);
 // Yüz resimleri hazır olunca başla (en çok 2 saniye bekle)

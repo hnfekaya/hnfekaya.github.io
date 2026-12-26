@@ -29,7 +29,7 @@ const Kart = (() => {
     sozBitince(1, () => { a.acik = b.acik = false; d.sec = []; if (d.hata % 4 === 0) { d.goster = true; for (const k of d.kartlar) k.acik = true; sonra(1.6, () => { kapa(d); d.goster = false; }); } }); // dört yanlışta bir kartlar kısaca açılır
   }
   function ciz(g, d, t) {
-    const gir = Math.min(1, d.t * 3); if (d.kap && d.sevinT > .9) return;
+    const gir = Math.min(1, d.t * 3); if (!gir || d.kap && d.sevinT > .9) return; // ilk karede kartlar sıfır boyda: çizilirse esyaKalip hata verir
     d.kartlar.forEach((k, i) => {
       const { x, y, b } = yer(d, i), on = k.u > .5, s = Math.abs(k.u * 2 - 1), z = k.es ? 1 + Math.max(0, .3 - (t - k.t)) * .5 : 1, r = b * .2; g.save(); g.translate(x, y + (k.es ? 0 : Math.sin(t * 2 + i) * 2)); g.scale(gir * z * Math.max(.04, s), gir * z);
       g.fillStyle = 'rgba(74,37,150,.22)'; g.beginPath(); g.roundRect(-b / 2, -b / 2 + 6, b, b, r); g.fill(); g.fillStyle = on ? k.es ? '#ffe9a3' : '#fff' : '#8a63e0'; g.beginPath(); g.roundRect(-b / 2, -b / 2, b, b, r); g.fill(); g.lineWidth = 5; g.strokeStyle = on ? k.es ? '#ffc52e' : '#d9ccf7' : '#6a3fca'; g.beginPath(); g.roundRect(-b / 2 + 2.5, -b / 2 + 2.5, b - 5, b - 5, r * .85); g.stroke();

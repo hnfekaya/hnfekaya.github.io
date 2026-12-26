@@ -34,8 +34,22 @@
   </div>
 </main>
 
+<main data-e="kim" id="kim" class="tam" hidden>
+  <h2><span>Kız mısın,</span> <span>erkek misin?</span></h2>
+  <div class="sahne"></div>
+  <div class="panel"><div id="kimSec" role="group" aria-label="Kız mısın, erkek misin?"><button data-cins="kiz">Kız</button><button data-cins="erkek">Erkek</button></div>
+  <button id="kimTamam" class="buyuk" disabled>Tamam</button><button id="kimGec" class="gec">Şimdi değil</button></div>
+</main>
+
+<main data-e="isim" id="isim" class="tam" hidden>
+  <h2>Adın ne?</h2>
+  <div class="panel"><input id="isimYazi" type="text" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Adın" placeholder="Adını yaz">
+  <button id="isimTamam" class="buyuk" disabled>Tamam</button><p class="kucuk">Bir büyüğünle birlikte yaz. Adın yalnızca bu cihazda durur.</p><button id="isimGec" class="gec">Şimdi değil</button></div>
+  <div class="sahne"></div>
+</main>
+
 <main data-e="yas" id="yas" class="tam" hidden>
-  <h2>Kaç yaşındasın?</h2>
+  <h2><span id="yasMerhaba" hidden></span>Kaç yaşındasın?</h2>
   <div class="sahne"></div>
   <div class="panel"><div id="yasSec" role="group" aria-label="Yaş seç"><button data-yas="3"><b>3</b>yaş</button><button data-yas="4"><b>4</b>yaş</button><button data-yas="5"><b>5</b>yaş</button><button data-yas="6"><b>6</b>yaş</button></div>
   <p id="yasBilgi" aria-live="polite"></p>
@@ -56,7 +70,7 @@
 </main>
 
 <main data-e="harita" id="harita" class="tam" hidden>
-  <header><div id="kSol"><button id="kChip" aria-label="Kahramanını değiştir"></button><span id="seviye"></span></div><button class="kucukLogo" data-git="acilis" aria-label="Zıpmır, başa dön"><span class="logo" data-y="Zıpmır">Zıpmır<svg class="pati" viewBox="0 0 64 60" aria-hidden="true"><ellipse cx="32" cy="42" rx="17" ry="14"/><ellipse cx="10" cy="26" rx="7" ry="9" transform="rotate(-24 10 26)"/><ellipse cx="24" cy="12" rx="7" ry="9.500" transform="rotate(-6 24 12)"/><ellipse cx="41" cy="12" rx="7" ry="9.500" transform="rotate(6 41 12)"/><ellipse cx="54" cy="26" rx="7" ry="9" transform="rotate(24 54 26)"/></svg></span></button><div id="kSag"><button class="yuvarlak sesBtn" aria-label="Sesi kapat" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" class="dolu"/><path class="dalga" d="M15.500 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/><path class="carpi" d="M16 9.500l5 5m0-5l-5 5"/></svg></button><button id="hediyeBtn" aria-label="Hediyelerim"></button></div></header>
+  <header><div id="kSol"><button id="kChip" aria-label="Kahramanını değiştir"></button><span id="seviye"></span><span id="kAd" hidden></span></div><button class="kucukLogo" data-git="acilis" aria-label="Zıpmır, başa dön"><span class="logo" data-y="Zıpmır">Zıpmır<svg class="pati" viewBox="0 0 64 60" aria-hidden="true"><ellipse cx="32" cy="42" rx="17" ry="14"/><ellipse cx="10" cy="26" rx="7" ry="9" transform="rotate(-24 10 26)"/><ellipse cx="24" cy="12" rx="7" ry="9.500" transform="rotate(-6 24 12)"/><ellipse cx="41" cy="12" rx="7" ry="9.500" transform="rotate(6 41 12)"/><ellipse cx="54" cy="26" rx="7" ry="9" transform="rotate(24 54 26)"/></svg></span></button><div id="kSag"><button class="yuvarlak sesBtn" aria-label="Sesi kapat" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" class="dolu"/><path class="dalga" d="M15.500 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/><path class="carpi" d="M16 9.500l5 5m0-5l-5 5"/></svg></button><button id="hediyeBtn" aria-label="Hediyelerim"></button></div></header>
   <div class="sahne"></div>
   <div class="panel"><div class="yolUst"><button id="dGeri" class="yuvarlak" aria-label="Önceki dünya"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="dAd" aria-live="polite"></h2><button id="dIleri" class="yuvarlak" aria-label="Sonraki dünya"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div id="yolHarita"></div>
@@ -127,6 +141,10 @@
       <button id="uDene"></button>
       <p class="kucuk">Satış henüz başlamadı, şu an para alınmıyor. Deneme süresi dolunca kendiliğinden kapanır, istersen yeniden açarsın.</p>
       <p class="kucuk">Çocuğunun oynadığı dünyalar, hediyeleri, harfleri ve arkadaşları üyelik bitse de onda kalır.</p></section>
+    <section id="cocugum"><h3>Çocuğum</h3>
+      <label class="satir"><span>Adı</span><input id="vAd" type="text" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Yazılmadı"></label>
+      <div id="vCins" class="dilim uc" role="group" aria-label="Kız mı, erkek mi"><button data-cins="kiz">Kız</button><button data-cins="erkek">Erkek</button><button data-cins="">Belirtme</button></div>
+      <p class="kucuk">Oyun çocuğuna ekranda bu adla seslenir. Kız ya da erkek seçimi yalnızca ilk kahramanının görünüşünü belirler. Bu bilgiler yalnızca bu cihazda durur, yedeğe de girmez.</p></section>
     <section><h3>Çocuğumun yaşı</h3>
       <div id="yaslar" class="dilim" role="group" aria-label="Çocuğun yaşı"><button data-yas="3">3</button><button data-yas="4">4</button><button data-yas="5">5</button><button data-yas="6">6</button></div>
       <label class="satir"><span>Doğduğu ay</span><select id="dogumAy"></select></label>
@@ -169,6 +187,7 @@
 <script src="hayvan.js"></script>
 <script src="sesler.js"></script>
 <script src="kahraman.js"></script>
+<script src="ben.js"></script>
 <script src="hediye.js"></script>
 <script src="uyelik.js"></script>
 <script src="sure.js"></script>

@@ -25,7 +25,7 @@ const Baloncuk = (() => {
     if (d.say < hedefte) return;
     d.tamam = .001; sozBitince(.8, () => {
       if (G.durak !== d) return; if (d.no + 1 < d.turlar.length) { d.no++; Ses.zip(); return tur(d); }
-      d.kap = true; d.sevinT = 0; Ses.kutla(); Ses.soyle('super'); banner('Süper oldu!', 0); konfeti(O.x, -190, 50); sonra(1.7, () => devam(d));
+      d.kap = true; d.sevinT = 0; Ses.kutla(); Ses.soyle('super'); banner(adli('Süper oldu!'), 0); konfeti(O.x, -190, 50); sonra(1.7, () => devam(d));
     });
   }
   function ciz(g, d, t) {

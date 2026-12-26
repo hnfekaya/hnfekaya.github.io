@@ -1,8 +1,8 @@
 // Yedek: ilerleme yalnızca bu cihazda durduğu için anne baba onu dosya ya da yazı olarak dışarı alır, sonra geri yükler. Bölüm anne baba köşesinde, kapının arkasında.
-// Yedeğe girmeyenler: üyelik (hesaba bağlıdır), bugünkü süre ve mola (yedek yüklemek süreyi uzatmasın).
+// Yedeğe girmeyenler: çocuğun adı ve cinsiyeti (cihazdan çıkmasın, yeni cihazda oyun yeniden sorar), üyelik (hesaba bağlıdır), bugünkü süre ve mola (yedek yüklemek süreyi uzatmasın).
 const YEDEK_SURUM = 1;
 const Yedek = (() => {
-  const DISARIDA = ['uyelik', 'gun', 'sn', 'ek', 'oturum', 'yedek'], not = (yazi, hata) => { $('#yedekNot').textContent = yazi; $('#yedekNot').classList.toggle('hata', !!hata); };
+  const DISARIDA = ['cocuk', 'uyelik', 'gun', 'sn', 'ek', 'oturum', 'yedek'], not = (yazi, hata) => { $('#yedekNot').textContent = yazi; $('#yedekNot').classList.toggle('hata', !!hata); };
   let bekleyen = null, onceki = null, indirici = null; window.claude?.use?.('downloads').then(d => { indirici = d; }).catch(() => { }); // oyun sayfasında dosyayı sayfanın kendisi veremez
 
   // ---- Dışarı alma ----

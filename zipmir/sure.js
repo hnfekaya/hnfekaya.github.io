@@ -18,7 +18,7 @@ const Sure = (() => {
   function say(sn) {
     if (sn > 0 && sn <= 1 && basinda()) {
       const o = K.oturum, z = Date.now(); if (z - o.z > ARA_SN * 1000) o.sn = 0; o.z = z; o.sn += sn; gunBak(); K.sn += sn; birik += sn; if (birik > 5) yaz();
-      if (['harita', 'dersler', 'alfabe', 'koleksiyon', 'kahraman'].includes(G.ekran) && doldu()) uyu(); // başlamış seviye bitirilir, menüde beklenmez
+      if (['kim', 'isim', 'harita', 'dersler', 'alfabe', 'koleksiyon', 'kahraman'].includes(G.ekran) && doldu()) uyu(); // başlamış seviye bitirilir, menüde beklenmez
     }
     if (G.ekran === 'uyku' && $('#veli').hidden && !doldu()) goster('harita'); // ertesi gün Zıpmır uyanır
     if (G.ekran === 'mola') molaYaz();

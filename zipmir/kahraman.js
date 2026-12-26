@@ -39,7 +39,7 @@ function giysiCiz(q, tur, A) {
 }
 const KH = {
   A: { ...AVATAR0 }, sekme: 'model', no: 0,
-  ac() { this.A = { ...AVATAR0, ...K.avatar }; this.sekmeAc('model', true); },
+  ac() { this.A = { ...AVATAR0, ...Ben.kahraman(), ...K.avatar }; this.sekmeAc('model', true); },
   ikon(k, A, boy) { return k === 'model' ? yuzTuval(A, boy) : k === 'sac' ? damla(boy, A.sac) : k === 'ten' ? damla(boy, A.ten) : tuvalYap(boy, q => giysiCiz(q, k, A)); },
   sekmeAc(k, sessiz) {
     this.sekme = k; $('#sekmeler').replaceChildren(...Object.keys(SEKME).map(s => { const b = document.createElement('button'); b.setAttribute('role', 'tab'); b.setAttribute('aria-label', SEKME[s]); b.setAttribute('aria-selected', String(s === k)); b.append(this.ikon(s, s === 'aks' && this.A.aks === 'yok' ? { ...this.A, aks: 'gozluk' } : this.A, 46)); b.onclick = () => { Ses.basla(); this.sekmeAc(s); }; return b; }));

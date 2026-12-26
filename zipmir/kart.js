@@ -12,7 +12,7 @@ const Kart = (() => {
   const kapa = d => { for (const k of d.kartlar) if (!k.es) k.acik = false; };
   function esles(d, a, b) {
     a.es = b.es = a.acik = b.acik = true; a.t = b.t = G.t; d.sec = []; Ses.nesne(); for (const k of [a, b]) { const y = yer(d, d.kartlar.indexOf(k)); konfeti(G.cx + y.x, y.y - GY, 12); }
-    if (d.kartlar.every(k => k.es)) sozBitince(.5, () => { if (G.durak !== d) return; d.kap = true; d.sevinT = 0; Ses.kutla(); Ses.soyle('harika'); banner('Harikasın!', 0); konfeti(O.x, -190, 50); sonra(1.7, () => devam(d)); });
+    if (d.kartlar.every(k => k.es)) sozBitince(.5, () => { if (G.durak !== d) return; d.kap = true; d.sevinT = 0; Ses.kutla(); Ses.soyle('harika'); banner(adli('Harikasın!'), 0); konfeti(O.x, -190, 50); sonra(1.7, () => devam(d)); });
   }
   function adim(d, dt) {
     d.t += dt; for (const k of d.kartlar) k.u += ((k.acik ? 1 : 0) - k.u) * Math.min(1, dt * 11);

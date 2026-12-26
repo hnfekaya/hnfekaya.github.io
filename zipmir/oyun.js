@@ -13,7 +13,7 @@ function boyutla() {
 }
 
 // ---- Kayıt (yalnızca bu cihazda) ----
-const bosKayit = () => ({ boncuk: {}, bitti: {}, sinir: 15, gun: Sure.gun(), sn: 0, ek: 0, oturum: { sn: 0, z: 0, mola: 0 }, muzik: true, avatar: null, il: {}, son: [], oge: {}, bil: null, oto: true, hiz: 'normal', gunler: {}, hareket: {}, toplam: null, hediye: [], balik: 0, yol: null, yolB: {}, harf: [], arkadas: [], sonDersler: [], uyelik: null, acikDunya: null, cocuk: null, dongu: 0 });
+const bosKayit = () => ({ boncuk: {}, bitti: {}, sinir: 30, gun: Sure.gun(), sn: 0, ek: 0, oturum: { sn: 0, z: 0, mola: 0 }, muzik: true, avatar: null, il: {}, son: [], oge: {}, bil: null, oto: true, hiz: 'normal', gunler: {}, hareket: {}, toplam: null, hediye: [], balik: 0, yol: null, yolB: {}, harf: [], arkadas: [], sonDersler: [], uyelik: null, acikDunya: null, cocuk: null, dongu: 0 });
 let K = bosKayit();
 try { K = { ...K, ...JSON.parse(localStorage.getItem('zipmir') || '{}') }; } catch { }
 // Eski kayıtlarda (ve yedeklerde) olmayan alanlar

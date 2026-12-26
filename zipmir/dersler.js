@@ -7,7 +7,7 @@
 // secim: o oyunda çıkacak nesneler (b: basamak, n: dersin kaçıncı oynanışı, g: nesnenin tekrar ihtiyacı, 0 yok). Yoksa ilk basamakta ilk dört nesne, sonra hepsi.
 // Tekrar bekleyen nesneler seçimde öne geçer (aralıklı tekrar: seviye.js)
 // benzer: birbirine karışan harfler ilk iki basamakta aynı soruda yan yana gelmez
-// cift: nesneler ikişer ikişer birbirinin zıddıdır (0-1, 2-3, …). golgesiz: gölgesi zıddıyla aynı olanlar
+// cift: nesneler ikişer ikişer birbirinin zıddıdır (0-1, 2-3, …). golgesiz: gölgesi derstekilerin başka biriyle aynı olanlar
 const HB = {
   civciv: ['m_civciv', 'kanat', 'Sarı civciv ol. Kanat çırp!', 5, 1.3], yesil: ['m_yesil', 'kurbaga', 'Yeşil kurbağa ol. Çömel ve zıpla!', 4, 1.6],
   kirmizi: ['m_kirmizi', 'elma', 'Kırmızı elmaları topla. Uzan!', 6, 1.4], bul: ['m_bul', 'bul', 'Kırmızı bir şey bul. Dokun, geri gel!', 0, 1.6],
@@ -25,7 +25,11 @@ const HB = {
   fil: ['m_fil', 'fil', 'Fil gibi ağır ağır yürü!', 6, 1.3], tavsan: ['m_tavsan', 'tavsan', 'Tavşan gibi küçük küçük zıpla!', 6, 1.1],
   E: ['m_E', 'cizE', 'Parmağınla havaya E çiz!', 4, 2], cizT: ['m_cizT', 'cizT', 'Parmağınla havaya T çiz!', 4, 1.6],
   burun: ['m_burun', 'burun', 'Parmağınla burnuna dokun!', 4, 1.4], kulak: ['m_kulak', 'kulak', 'Kulaklarına dokun!', 4, 1.3], el: ['m_el', 'salla', 'Ellerini havada salla!', 5, 1.1],
-  kocaman: ['m_kocaman', 'kocaman', 'Kocaman ol, küçücük ol!', 4, 2.6], yavas: ['m_yavas', 'yavashizli', 'Yavaş yürü, hızlı yürü!', 3, 3.2], yukari: ['m_yukari', 'yukariasagi', 'Yukarı uzan, aşağı dokun!', 4, 2.4]
+  kocaman: ['m_kocaman', 'kocaman', 'Kocaman ol, küçücük ol!', 4, 2.6], yavas: ['m_yavas', 'yavashizli', 'Yavaş yürü, hızlı yürü!', 3, 3.2], yukari: ['m_yukari', 'yukariasagi', 'Yukarı uzan, aşağı dokun!', 4, 2.4],
+  araba: ['m_araba', 'direksiyon', 'Arabanı sür. Direksiyonu çevir!', 5, 1.4], ucakol: ['m_ucakol', 'ucak', 'Uçak ol. Kollarını aç, bir sağa, bir sola yat!', 4, 1.8], trenol: ['m_trenol', 'tren', 'Tren ol. Kollarını çevirerek yürü!', 6, 1.1], bisiklet: ['m_bisiklet', 'bisiklet', 'Bisiklete biniyoruz. Dizlerini kaldır!', 6, 1], kurek: ['m_kurek', 'kurek', 'Kayıktayız. Kürek çek!', 5, 1.5],
+  havuc: ['m_havuc', 'cek', 'Havuç toprakta sıkışmış. Çömel, çek, kaldır!', 4, 2.2], misir: ['m_misir', 'zipla', 'Patlamış mısır ol. Zıpla, patla!', 5, 1.3], domates: ['m_domates', 'topla', 'Domatesler yerde. Eğil, topla!', 5, 1.6], corba: ['m_corba', 'karistir', 'Kocaman bir çorba karıştır!', 5, 1.4], tohum: ['m_tohum', 'tohum', 'Küçücük bir tohum ol. Sonra büyü, kocaman ol!', 4, 2.6],
+  sevin: ['m_sevin', 'zipla', 'Çok mutlusun. Zıpla, sevin!', 5, 1.4], kizgin: ['m_kizgin', 'ayak', 'Kızgın bir aslan ol. Ayaklarını yere vur!', 6, 1], nefes: ['m_nefes', 'nefes', 'Derin nefes al. Kollarını yavaşça kaldır, indir!', 3, 3.4], saril: ['m_saril', 'saril', 'Kendine kocaman sarıl!', 4, 1.8], esne: ['m_esne', 'esne', 'Uykun geldi. Esne, gerin!', 4, 2], cee: ['m_cee', 'cee', 'Ellerinle yüzünü sakla. Sonra aç!', 4, 2], danset: ['m_danset', 'dans', 'Müzik çalıyor. Hadi dans et!', 6, 1.1],
+  yagmur: ['m_yagmur', 'yagmur', 'Yağmur yağıyor. Ellerini yukarıdan aşağı indir!', 5, 1.7], ruzgar: ['m_ruzgar', 'agac', 'Rüzgar esiyor. Bir sağa, bir sola sallan!', 5, 1.6], kartopu: ['m_kartopu', 'firlat', 'Kartopu yap, uzağa fırlat!', 4, 2], gunes: ['m_gunes', 'dog', 'Güneş gibi doğ. Çömel, kalk, kollarını aç!', 4, 2.4], simsek: ['m_simsek', 'ayak', 'Gök gürlüyor. Ayaklarını yere vur!', 6, 1], birikinti: ['m_birikinti', 'zipla', 'Su birikintisine zıpla!', 5, 1.4]
 };
 const kar = d => { for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return d; };
 // Türk alfabesinin 29 harfi. HARF_SIRA: derste geliş sırası; sık geçen ve birbirine benzemeyen harfler önce
@@ -46,7 +50,11 @@ const DERSLER = [
   { id: 'vucut', ad: 'Vücudumuz', dunya: 0, govde: true, nesne: [['v_goz', 'Göz'], ['v_burun', 'Burun'], ['v_agiz', 'Ağız'], ['v_kulak', 'Kulak'], ['v_el', 'El'], ['v_ayak', 'Ayak']], soru: ad => ad + ' nerede? Dokun!', hareket: ['bas', 'omuz', 'diz', 'ayak', 'alkis', 'comel', 'burun', 'kulak', 'el'] },
   { id: 'zitlar', ad: 'Zıtlıklar', dunya: 1, cift: true, golgesiz: ['mutlu', 'uzgun', 'dolu', 'bos', 'gunduz', 'gece'], soru: ad => ad + (['Gündüz', 'Gece'].includes(ad) ? '' : ' olan') + ' hangisi?',
     nesne: [['buyuk', 'Büyük'], ['kucuk', 'Küçük'], ['mutlu', 'Mutlu'], ['uzgun', 'Üzgün'], ['acik', 'Açık'], ['kapali', 'Kapalı'], ['dolu', 'Dolu'], ['bos', 'Boş'], ['uzun', 'Uzun'], ['kisa', 'Kısa'], ['gunduz', 'Gündüz'], ['gece', 'Gece'], ['sicak', 'Sıcak'], ['soguk', 'Soğuk']],
-    secim: (b, n, g) => kar(b === 1 ? [0, 2, 4, 6] : [0, 2, 4, 6, 8, 10, 12]).sort((x, y) => Math.max(g(y), g(y + 1)) - Math.max(g(x), g(x + 1))).slice(0, 3).flatMap(i => [i, i + 1]), hareket: ['kocaman', 'comel', 'penguen', 'daire', 'kedi', 'ucgen', 'yavas', 'yukari'], sessiz: ['kocaman'] }
+    secim: (b, n, g) => kar(b === 1 ? [0, 2, 4, 6] : [0, 2, 4, 6, 8, 10, 12]).sort((x, y) => Math.max(g(y), g(y + 1)) - Math.max(g(x), g(x + 1))).slice(0, 3).flatMap(i => [i, i + 1]), hareket: ['kocaman', 'comel', 'penguen', 'daire', 'kedi', 'ucgen', 'yavas', 'yukari'], sessiz: ['kocaman'] },
+  { id: 'tasitlar', ad: 'Taşıtlar', dunya: 0, nesne: [['araba', 'Araba'], ['otobus', 'Otobüs'], ['tren', 'Tren'], ['ucak', 'Uçak'], ['vapur', 'Vapur'], ['bisiklet', 'Bisiklet']], soru: ad => ad + ' hangisi?', hareket: ['araba', 'ucakol', 'trenol', 'bisiklet', 'kurek', 'zipla', 'alkis', 'vur'] },
+  { id: 'sebzeler', ad: 'Sebzeler', dunya: 0, nesne: [['havuc', 'Havuç'], ['domates', 'Domates'], ['misir', 'Mısır'], ['patlican', 'Patlıcan'], ['biber', 'Biber'], ['bezelye', 'Bezelye']], soru: ad => ad + ' hangisi?', hareket: ['havuc', 'misir', 'domates', 'corba', 'tohum', 'comel', 'alkis', 'uzan'] },
+  { id: 'duygular', ad: 'Duygular', dunya: 1, golgesiz: ['mutlu', 'uzgun', 'kizgin', 'saskin', 'uykulu', 'korkmus'], nesne: [['mutlu', 'Mutlu'], ['uzgun', 'Üzgün'], ['kizgin', 'Kızgın'], ['uykulu', 'Uykulu'], ['saskin', 'Şaşkın'], ['korkmus', 'Korkmuş']], soru: ad => ad + ' olan hangisi?', hareket: ['sevin', 'kizgin', 'nefes', 'saril', 'esne', 'cee', 'danset', 'kalp'] },
+  { id: 'hava', ad: 'Hava Durumu', dunya: 1, golgesiz: ['gunesli', 'yagmurlu', 'karli', 'ruzgarli', 'bulutlu', 'simsekli'], nesne: [['gunesli', 'Güneşli'], ['yagmurlu', 'Yağmurlu'], ['karli', 'Karlı'], ['ruzgarli', 'Rüzgarlı'], ['bulutlu', 'Bulutlu'], ['simsekli', 'Şimşekli']], soru: ad => ad + ' hava hangisi?', hareket: ['yagmur', 'ruzgar', 'kartopu', 'gunes', 'simsek', 'birikinti', 'penguen', 'don'] }
 ];
 function dersSecimi(D, b, n = 0, oncelik = () => 0) {
   const g = i => Math.max(0, oncelik(D.nesne[i][0]) - 1); if (D.secim) return D.secim(b, n, g);

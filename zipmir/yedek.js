@@ -35,7 +35,7 @@ const Yedek = (() => {
       avatar: v => v === null ? null : alan({ model: bir(KAHRAMAN.model), sac: bir(KAHRAMAN.sac), goz: bir(KAHRAMAN.goz), ten: bir(KAHRAMAN.ten), ust: bir(ust.map(u => u[0])), amblem: bir(ust.map(u => u[1])), alt: bir(KAHRAMAN.alt.map(u => u[0])), altTur: bir(KAHRAMAN.alt.map(u => u[1])), ayak: bir(KAHRAMAN.ayak), aks: bir([...KAHRAMAN.aks, ...hed('aks')]) }, AVATAR0)(v),
       il: harita(dersMi, alan({ b: tam(0, 3), n: SAYI, iyi: SAYI, zor: SAYI, s: dizi(VAR, 6), usta: mi, yeni: mi, kapali: mi }, { iyi: 0, zor: 0, s: [], usta: false, yeni: false, kapali: false })), son: dizi(VAR, 20), oge: harita(ogeMi, dizi(VAR, 4)), bil: harita(ogeMi, alan({ k: tam(0, ARA_GUN.length - 1), g: SAYI, t: tek(dizi(bir(tur), 9)) })),
       boncuk: harita(dersMi, uclu), bitti: harita(dersMi, SAYI), hareket: harita(dersMi, dizi(bir(Object.keys(HB)), 4)), sonDersler: dizi(bir(ders), 30), gunler: harita(k => /^\d{4}-\d{1,2}-\d{1,2}$/.test(k), v => Number.isFinite(v) && v >= 0 && v < 86401 ? Math.round(v) : undefined),
-      toplam: SAYI, balik: SAYI, hediye: tek(dizi(bir(HEDIYELER.map(h => h.id)), 99)), yol: tam(1, 1e5), yolB: harita(k => /^\d{1,6}$/.test(k), uclu), harf: tek(dizi(bir([...ALFABE]), 29)), arkadas: tek(dizi(bir(DUNYA_SIRA), 8)), acikDunya: tam(0, 1e5), ogrendi: VAR, uctu: VAR, kartOgr: VAR,
+      toplam: SAYI, balik: SAYI, hediye: tek(dizi(bir(HEDIYELER.map(h => h.id)), 99)), yol: tam(1, 1e5), yolB: harita(k => /^\d{1,6}$/.test(k), uclu), harf: tek(dizi(bir([...ALFABE]), 29)), arkadas: tek(dizi(bir(DUNYA_SIRA), DUNYA_SIRA.length)), dongu: SAYI, acikDunya: tam(0, 1e5), ogrendi: VAR, uctu: VAR, kartOgr: VAR,
       parkur: dizi(bir(Object.keys(PARCA)), 20), iskelet: tam(0, ISKELET.length - 1), sonD: bir(DUNYA_SIRA)
     };
   }

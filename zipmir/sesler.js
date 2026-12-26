@@ -1,6 +1,6 @@
 // Ses: konuşma, müzik ve efektler. Zıpmır her cihazda aynı kayıtlı sesle (ses.mp3) konuşur.
 const Ses = (() => {
-  let ac, ana, muzikG, konusG, calan = [], sira = 0, zaman = null, dunya = 0, adim = 0, sonraki = 0;
+  let ac, ana, muzikBoy = .32, muzikG, konusG, calan = [], sira = 0, zaman = null, dunya = 0, adim = 0, sonraki = 0;
   let acik = true, muzikAcik = true;
   // Konuşma dosyası on dakikadan uzun: tamamı çözülürse 120 MB bellek tutar ve eski telefonu yorar. Bu yüzden sıkışık
   // hali durur, yalnızca söylenecek cümlenin parçası çözülür. İnen kısım hemen kullanılır, dosyanın bitmesi beklenmez.
@@ -44,7 +44,7 @@ const Ses = (() => {
       const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
       try { navigator.audioSession.type = 'playback'; } catch { } // iPhone sessizdeyken de yönergeler duyulsun
       ac = new A(); ana = ac.createGain(); ana.connect(ac.destination); ana.gain.value = acik ? 1 : 0;
-      muzikG = ac.createGain(); muzikG.gain.value = .32; muzikG.connect(ana); konusG = ac.createGain(); konusG.gain.value = 1.15; konusG.connect(ana);
+      muzikG = ac.createGain(); muzikG.gain.value = muzikBoy; muzikG.connect(ana); konusG = ac.createGain(); konusG.gain.value = 1.15; konusG.connect(ana);
       zaman = setInterval(cal, 60);
     }
     if (ac.state !== 'running') ac.resume().catch(() => { });
@@ -65,7 +65,7 @@ const Ses = (() => {
   function cal() {
     if (!ac || ac.state !== 'running' || !muzikAcik || !acik) { sonraki = 0; return; }
     if (sonraki < ac.currentTime) sonraki = ac.currentTime + .05;
-    const E = EZGI[dunya], H = n => 440 * 2 ** ((n - 69) / 12);
+    const E = DUNYA[dunya].ezgi || EZGI[dunya], H = n => 440 * 2 ** ((n - 69) / 12);
     while (sonraki < ac.currentTime + .2) {
       const i = adim % 32, m = E.m[i], b = E.b[i >> 2];
       if (m !== N) { nota(H(E.kok + 12 + m), sonraki, .42, 'sine', .3); nota(H(E.kok + 24 + m), sonraki, .12, 'sine', .1); }
@@ -85,7 +85,7 @@ const Ses = (() => {
       c.k.gain.setTargetAtTime(0, t, .03); c.n.stop(t + .12); kalan = .1; return false;
     }); return kalan;
   }
-  const susun = () => { sira++; soz = bekleyen = null; for (const c of calan) c.n.stop(); calan = []; if (muzikG) muzikG.gain.setTargetAtTime(.32, ac.currentTime, .15); };
+  const susun = () => { sira++; soz = bekleyen = null; for (const c of calan) c.n.stop(); calan = []; if (muzikG) muzikG.gain.setTargetAtTime(muzikBoy, ac.currentTime, .15); };
   // anahtarlar sırayla okunur, bitince sonra() çağrılır. bekle: okunan ne olursa olsun bitmesi beklenir (durağa gelince sorulan soru gibi, bir nesneye bağlı olmayan sözler)
   function soyle(anahtarlar, sonra, bekle) {
     const dizi = [].concat(anahtarlar).filter(k => SES[k]);
@@ -94,10 +94,10 @@ const Ses = (() => {
   }
   // Parçaların hepsi ses kartının saatine göre baştan dizilir: ekran takılsa da ad ile hayvan sesinin arası açılmaz, ses geride kalmaz
   async function oku(dizi, sonra, once) {
-    const no = ++sira; let bitti = false; soz = { dizi }; bekleyen = null; if (ac) muzikG.gain.setTargetAtTime(.11, ac.currentTime, .05);
+    const no = ++sira; let bitti = false; soz = { dizi }; bekleyen = null; if (ac) muzikG.gain.setTargetAtTime(Math.min(.11, muzikBoy), ac.currentTime, .05);
     const bit = () => {
       if (no !== sira || bitti) return; bitti = true; const b = bekleyen; soz = null;
-      if (b) oku(b[0], b[1], ARA - SON(dizi.at(-1))); else if (ac) muzikG.gain.setTargetAtTime(.32, ac.currentTime, .3); sonra?.();
+      if (b) oku(b[0], b[1], ARA - SON(dizi.at(-1))); else if (ac) muzikG.gain.setTargetAtTime(muzikBoy, ac.currentTime, .3); sonra?.();
     };
     if (!dizi.length) return bit(); if (!ac || !acik) return setTimeout(bit, dizi.reduce((t, k) => t + (acik ? (SES[k][1] + ARA) * 1000 : Math.min(900, SES[k][1] * 600)), 0));
     const parcalar = dizi.map(k => { const p = parca(k); return p.v || Promise.race([p.catch(() => { }), new Promise(o => setTimeout(o, BEKLE))]); }); let t = ac.currentTime + once, n;
@@ -116,7 +116,8 @@ const Ses = (() => {
   return {
     basla, soyle, susun, sure, hazirla, get konusuyor() { return !!soz; }, dunya: d => { if (d !== dunya) { dunya = d; adim = 0; } },
     get acik() { return acik; }, ac(v) { acik = v; if (ana) ana.gain.value = v ? 1 : 0; if (!v) susun(); },
-    muzik(v) { muzikAcik = v; }, beklet(v) { if (!ac) return; if (v) { susun(); ac.suspend().catch(() => { }); } else ac.resume().catch(() => { }); },
+    muzik(v) { muzikAcik = v; }, kis(v) { const y = v ? .04 : .32; if (y === muzikBoy) return; muzikBoy = y; if (ac) muzikG.gain.setTargetAtTime(y, ac.currentTime, .2); }, // kis: zil durağında müzik zillerin önüne geçmesin
+    beklet(v) { if (!ac) return; if (v) { susun(); ac.suspend().catch(() => { }); } else ac.resume().catch(() => { }); },
     zip: ef((t, iki) => nota(iki ? 480 : 340, t, .18, 'square', .07, ana, iki ? 980 : 720)),
     mama: ef((t, n) => { const f = 660 * 2 ** ([0, 2, 4, 7, 9, 12][n % 6] / 12); nota(f, t, .16, 'sine', .22, ana); nota(f * 2, t + .05, .14, 'sine', .1, ana); }),
     nesne: ef(t => [0, 4, 7, 12].forEach((k, i) => nota(523 * 2 ** (k / 12), t + i * .06, .28, 'sine', .22, ana))),
@@ -127,6 +128,7 @@ const Ses = (() => {
     kutla: ef(t => [0, 4, 7, 12, 7, 12, 16].forEach((k, i) => { nota(523 * 2 ** (k / 12), t + i * .11, .4, 'triangle', .22, ana); nota(261 * 2 ** (k / 12), t + i * .11, .3, 'sine', .14, ana); })),
     // Kutlama: patlayan balon, çakılan el, ısırılan meyve
     patla: ef(t => { gurultu(t, .07, 1.1, 1500); nota(420, t, .09, 'triangle', .3, ana, 90); }), sak: ef(t => { gurultu(t, .05, 1.3, 2300); gurultu(t + .018, .07, .7, 1100); }),
+    zil: ef((t, k) => { const f = 523 * 2 ** (k / 12); for (const [n, g, s] of [[1, .3, 1.1], [2, .16, .8], [3.01, .08, .5], [5.4, .04, .25]]) nota(f * n, t, s, 'sine', g, ana); }), korna: ef(t => { for (const i of [0, .17]) { nota(392, t + i, .13, 'square', .06, ana); nota(494, t + i, .13, 'square', .06, ana); } }),
     ham: ef(t => { for (const i of [0, .15, .29]) { gurultu(t + i, .07, .8 - i, 1300); nota(210, t + i, .07, 'triangle', .16, ana, 130); } }),
     miyav: ef(t => { const o = ac.createOscillator(), q = ac.createBiquadFilter(), k = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(520, t); o.frequency.linearRampToValueAtTime(820, t + .14); o.frequency.linearRampToValueAtTime(560, t + .5); q.type = 'bandpass'; q.Q.value = 3; q.frequency.setValueAtTime(900, t); q.frequency.linearRampToValueAtTime(2100, t + .16); q.frequency.linearRampToValueAtTime(800, t + .5); k.gain.setValueAtTime(0, t); k.gain.linearRampToValueAtTime(.3, t + .06); k.gain.linearRampToValueAtTime(0, t + .52); o.connect(q); q.connect(k); k.connect(ana); o.start(t); o.stop(t + .55); })
   };

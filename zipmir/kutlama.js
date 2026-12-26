@@ -12,8 +12,21 @@ const Kutlama = (() => {
     vucut: { yazi: 'Çak bir beşlik!', say: [10, 15], r: [54, 48], ara: 0, dizi: () => ['v_el'] },
     hayvanlar: { yazi: 'Hayvanlara dokun!', say: [6, 9], ara: .14, yuva: true },
     harfler: { yazi: 'Harflere dokun!', say: [6, 9], ara: .12, yuva: true },
-    zitlar: { yazi: 'Dokun, tersine dönsün!', say: [6, 9], ara: .12, yuva: true }
+    zitlar: { yazi: 'Dokun, tersine dönsün!', say: [6, 9], ara: .12, yuva: true },
+    tasitlar: { yazi: 'Taşıtlara dokun!', say: [9, 13], r: [50, 43], ara: 0 },
+    sebzeler: { yazi: 'Sebzeleri Zıpmır\'a yedir!', say: [9, 13], r: [48, 42], ara: .28 },
+    duygular: { yazi: 'Yüzlere dokun, gülsünler!', say: [6, 9], ara: .12, yuva: true, dizi: B => B.secim.map(i => B.D.nesne[i][0]).filter(id => id !== 'mutlu') },
+    hava: { yazi: 'Dokun, gökyüzü şenlensin!', say: [9, 13], r: [50, 43], ara: .2 }
   };
+  // Hava durumundan saçılan küçük parçalar
+  const HAVA = { gunesli: 'gunes', yagmurlu: 'pDamla', karli: 'pKar', ruzgarli: 'pYaprak', bulutlu: 'pBulut', simsekli: 'pSimsek' };
+  Object.assign(CIZIM, {
+    pDamla: [['M0 -88Q62 -6 58 34A58 58 0 0 1 -58 34Q-62 -6 0 -88Z', '#3f9bff'], [-20, 36, 13, 22, 'rgba(255,255,255,.6)', 0, .3]],
+    pKar: [[kartanesi(0, 0, 82), null, 40, '#7fa8ea'], [kartanesi(0, 0, 82), null, 22, '#ffffff']],
+    pYaprak: [['M-78 50Q-70 -62 74 -70Q76 66 -44 66Z', '#ff9f2e'], ['M-84 84Q-30 10 40 -36', null, 11, '#b8621a']],
+    pBulut: [[BULUT_YOL, '#ffffff']],
+    pSimsek: [['M22 -94L-56 12H-8L-26 94L60 -22H10Z', '#ffd21f']]
+  });
   CIZIM.partiSapka = [['M-52 60L0 -78L52 60Q0 84 -52 60Z', '#ff5c8a'], ['M-37 20Q0 42 37 20L45 41Q0 64 -45 41Z', '#ffd21f', 0], ['M-22 -20Q0 -8 22 -20L30 1Q0 18 -30 1Z', '#fff', 0], [0, -80, 20, 20, '#ffd21f', .6]];
   const EL = new Path2D('M30 50V16q0-8 8-8t8 8v26l18 5q9 3 8 13l-3 16q-2 12-14 12H40q-8 0-13-7L13 62q-4-6 2-10 5-3 9 1z');
   const rast = (a, b) => a + Math.random() * (b - a), yumusa = u => 1 - (1 - u) ** 3, geri = u => 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2;
@@ -22,15 +35,15 @@ const Kutlama = (() => {
   // ---- Kurulum ----
   function baslat(bitince) {
     const B = G.B, ad = !B.ucus && TEMA[B.D.id] ? B.D.id : 'balon', T = TEMA[ad], k = Seviye.yas() < 5 || T.yuva && yuva(0, T.say[1]).r < 36 /* küçük ekranda az ama iri */ ? 0 : 1, n = Math.ceil(T.say[k] * (B.uzun || T.yuva ? 1 : .6)), ses = 'kut_' + ad, dar = Sure.doldu() || Sure.molayaKalan() <= 0; // dar: günlük süre ya da mola vakti geçti, kutlama birkaç saniyede biter
-    const id = T.dizi?.() || B.secim.map(i => B.D.nesne[i][0]), dizi = []; while (dizi.length < n) dizi.push(...kar([...id])); dizi.length = n;
-    P = []; D = { ad, T, bitince, t: 0, say: 0, bos: 0, son: null, sonSn: dar ? 5 : B.uzun ? SURE : KISA, bosSn: dar ? 2.6 : B.uzun ? BOS : BOS * .65, ses: SES[ses] ? ses : '', isi: [...new Set([...dizi, ...dizi.map(donus).filter(Boolean), ...({ sayilar: ['yildiz'], hayvanlar: ['kalp', 'partiSapka'] }[ad] || [])])], og: dizi.map((id, i) => ({ id, i, bek: GIR + i * T.ara, a: rast(0, 6), r: T.r?.[k], yer: null, t: 0 })) };
+    const id = T.dizi?.(B) || B.secim.map(i => B.D.nesne[i][0]), dizi = []; while (dizi.length < n) dizi.push(...kar([...id])); dizi.length = n;
+    P = []; D = { ad, T, bitince, t: 0, say: 0, bos: 0, son: null, sonSn: dar ? 5 : B.uzun ? SURE : KISA, bosSn: dar ? 2.6 : B.uzun ? BOS : BOS * .65, ses: SES[ses] ? ses : '', isi: [...new Set([...dizi, ...dizi.map(donus).filter(Boolean), ...({ sayilar: ['yildiz'], hayvanlar: ['kalp', 'partiSapka'], hava: Object.values(HAVA) }[ad] || [])])], og: dizi.map((id, i) => ({ id, i, bek: GIR + i * T.ara, a: rast(0, 6), r: T.r?.[k], yer: null, t: 0 })) };
     if (T.yuva && ad === 'zitlar') { const g = new Set(); for (const o of D.og) if (g.has(o.id)) { o.id = donus(o.id); } else g.add(o.id); }
     Ses.soyle(['bitti', ...(D.ses ? [D.ses] : [])], null, true); Ses.hazirla([...new Set(D.og.flatMap(soz)), 'kut_son']); sonra(GIR, () => banner(T.yazi, 0, D.ses));
   }
-  // Dokununca dönüştüğü nesne: harfin resmi, zıtlığın öteki ucu
-  function donus(id) { const B = G.B, i = B.D.nesne.findIndex(n => n[0] === id); return B.ucus ? null : B.D.id === 'harfler' ? ILK[id][0] : B.D.cift ? B.D.nesne[i ^ 1][0] : null; }
-  // Dokununca söylenen: hayvanın kendi sesi, sayının, harfin ya da dönüştüğü nesnenin adı. Balon, meyve ve elde söz yok, yalnızca efekt
-  const soz = o => ({ sayilar: ['s' + o.id], sekiller: ['ad_' + o.id], hayvanlar: hayvanSesi(o.id).length ? hayvanSesi(o.id) : ['ad_' + o.id], harfler: ['ad_' + o.id], zitlar: ['ad_' + donus(o.id)] }[D.ad] || []);
+  // Dokununca dönüştüğü nesne: harfin resmi, zıtlığın öteki ucu, her duygunun gülen yüzü
+  function donus(id) { const B = G.B, i = B.D.nesne.findIndex(n => n[0] === id); return B.ucus ? null : B.D.id === 'duygular' ? 'mutlu' : B.D.id === 'harfler' ? ILK[id][0] : B.D.cift ? B.D.nesne[i ^ 1][0] : null; }
+  // Dokununca söylenen: hayvanın kendi sesi, sayının, harfin ya da dönüştüğü nesnenin adı. Balon, yiyecek, el, duygu ve havada söz yok, yalnızca efekt
+  const soz = o => ({ sayilar: ['s' + o.id], sekiller: ['ad_' + o.id], tasitlar: ['ad_' + o.id], hayvanlar: hayvanSesi(o.id).length ? hayvanSesi(o.id) : ['ad_' + o.id], harfler: ['ad_' + o.id], zitlar: ['ad_' + donus(o.id)] }[D.ad] || []);
 
   // ---- Yerler ----
   // Yuvalar: dikeyde karakterlerin üstünde üçerli sıralar, yatayda sağda iki sıra
@@ -52,8 +65,13 @@ const Kutlama = (() => {
     sekiller: { // ekranda kenarlardan seke seke dolaşır
       gir(o) { const s = o.i % 2 ? 1 : -1; o.x = s > 0 ? -o.r : VW + o.r; o.y = rast(UST + o.r, GY - 90); o.vx = s * rast(95, 165); o.vy = rast(70, 130) * (o.i % 4 > 1 ? 1 : -1); }, git(o, dt) { o.x += o.vx * dt; o.y += o.vy * dt; o.d = Math.sin(D.t * 2.4 + o.a) * .2; if (o.x < o.r) o.vx = Math.abs(o.vx); if (o.x > VW - o.r) o.vx = -Math.abs(o.vx); if (o.y < UST + o.r * .5) o.vy = Math.abs(o.vy); if (o.y > GY - 40) o.vy = -Math.abs(o.vy); }
     },
+    tasitlar: { // üst üste yollarda sağa doğru geçer, yolun sonundan geri gelir; dokunulan hızlanıp gider
+      gir(o) { const n = D.og.length, a = o.r * 2.3, s = Math.max(2, Math.min(5, Math.floor((GY + 20 - UST) / a))), k = o.i % s; o.yol = Math.max(VW + o.r * 2.4, Math.ceil(n / s) * o.r * 3); o.hiz = Math.max(105, VW * .2) * (1 + (k * .618) % 1 * .45); o.x0 = -Math.floor(o.i / s) * o.r * 3 - k % 2 * o.r; o.y0 = UST + a / 2 + k * Math.max(a, (GY + 20 - UST - a) / (s - 1 || 1)); },
+      git(o, dt) { if (o.kac) { o.kac += dt; o.x += o.hiz * dt + 1500 * o.kac * dt; o.d = -.1; if (o.x > VW + o.r * 1.6) o.bitti = true; return; } o.x = ((o.x0 + o.hiz * o.t) % o.yol + o.yol) % o.yol - o.r * 1.2; if (o.t * o.hiz + o.x0 < 0) o.x = -o.r * 1.2; o.y = o.y0 + Math.sin(D.t * 5 + o.a) * 3; o.d = Math.sin(D.t * 5 + o.a + 1) * .03; }
+    },
     vucut: { gir() { }, git(o) { Object.assign(o, { ...yuva(o.yer, 9), r: o.r }); o.d = Math.sin(D.t * 8 + o.a) * .24; } }
   };
+  HAREKETI.sebzeler = HAREKETI.meyveler; HAREKETI.hava = HAREKETI.sekiller;
   // Eller: aynı anda en çok dört el çıkar, çakılanın yerine başka yuvada yenisi gelir
   function ellerCiksin() {
     const dolu = D.og.filter(o => o.yer !== null && !o.bitti); if (D.son !== null || dolu.length > 3 || D.t < (D.elT || GIR)) return; const o = D.og.find(o => o.yer === null); if (!o) return;
@@ -65,7 +83,7 @@ const Kutlama = (() => {
   const halka = (x, y, n, hiz, o, bas = 0) => { for (let i = 0; i < n; i++) { const a = bas + i / n * Math.PI * 2; sac(x, y, Math.cos(a) * hiz, Math.sin(a) * hiz, typeof o === 'function' ? o(i) : o); } };
 
   // ---- Dokunma ----
-  const gorunen = o => !o.bitti && o.dok === undefined && !o.uc && D.t >= o.bek && o.x !== undefined && o.y > -o.r * .3 && o.y < VH + o.r * .3;
+  const gorunen = o => !o.bitti && o.dok === undefined && !o.uc && !o.kac && D.t >= o.bek && o.x > -o.r * .3 && o.x < VW + o.r * .3 && o.y > -o.r * .3 && o.y < VH + o.r * .3;
   function dokun(x, y) {
     if (!D || D.son !== null || D.t < GIR) return; let en = null; for (const o of D.og) if (gorunen(o)) { const u = Math.hypot(x - o.x, y - o.y) - o.r; if (u < 20 && (!en || u < en.u)) en = { u, o }; }
     if (!en) return halka(x, y, 5, 90, { renk: '#fff', r: 6, omur: .35, g: 0 }); D.bos = 0; D.gosterdi = false; vur(en.o);
@@ -74,17 +92,19 @@ const Kutlama = (() => {
   const hedef = () => D.og.filter(o => gorunen(o) && o.y > UST && o.y < VH - o.r).sort((a, b) => Math.hypot(a.x - VW / 2, a.y - VH * .55) - Math.hypot(b.x - VW / 2, b.y - VH * .55))[0];
   function vur(o, sessiz) {
     const { x, y, r } = o, id = o.id; D.say++; if (!sessiz) Ses.mama(D.say); const de = () => { const s = soz(o); if (!sessiz && s.some(k => SES[k])) Ses.soyle(s); };
-    if (D.T.yuva) { o.dok = D.t; de(); if (D.ad === 'hayvanlar') { Ses.zip(true); halka(x, y, 6, 190, { id: 'kalp', r: 15, omur: .9, g: 120 }, -Math.PI / 2); } else { Ses.zip(); halka(x, y, 8, 200, i => ({ renk: KONF[i % 6], omur: .7 })); } return; }
-    if (D.ad === 'meyveler') { o.uc = { t: 0, x, y }; return Ses.zip(); } // ağza varınca yenir (adim)
+    if (D.T.yuva) { o.dok = D.t; de(); if (D.ad === 'hayvanlar') { Ses.zip(true); halka(x, y, 6, 190, { id: 'kalp', r: 15, omur: .9, g: 120 }, -Math.PI / 2); } else { if (D.ad === 'duygular') { if (!sessiz) Ses.zil([0, 2, 4, 7, 9][D.say % 5]); } else Ses.zip(); halka(x, y, 8, 200, i => ({ renk: KONF[i % 6], omur: .7 })); } return; }
+    if (yedir()) { o.uc = { t: 0, x, y }; return Ses.zip(); } // ağza varınca yenir (adim)
+    if (D.ad === 'tasitlar') { o.kac = .01; if (['araba', 'otobus', 'tren'].includes(id)) Ses.korna(); else Ses.zip(); if (!Ses.konusuyor) de(); return halka(x - r * .7, y + r * .4, 7, 130, { renk: '#fff', r: 13, omur: .6, g: -60 }); }
     o.bitti = true; halka(x, y, 1, 0, { halka: r, renk: '#fff', omur: .28 });
     if (D.ad === 'balon') { Ses.patla(); halka(x, y, 9, 250, i => ({ renk: BALON[id][i % 2], r: 13, omur: .75 }), o.a); }
     else if (D.ad === 'sayilar') { Ses.patla(); de(); halka(x, y, +id, +id < 3 ? 130 : 215, { id: 'yildiz', r: 21, omur: 1.25, g: 90 }, -Math.PI / 2); }
     else if (D.ad === 'sekiller') { Ses.patla(); if (!Ses.konusuyor) de(); halka(x, y, 7, 240, { id, r: 17, omur: .95, g: 420 }, o.a); }
+    else if (D.ad === 'hava') { Ses.patla(); halka(x, y, 7, 230, { id: HAVA[id], r: 18, omur: 1.05, g: id === 'gunesli' ? 60 : 380 }, o.a); }
     else { Ses.sak(); halka(x, y, 10, 330, i => ({ renk: i % 2 ? '#ffd21f' : '#fff', r: 12, omur: .4, g: 0 })); }
   }
   // Son sevinç: kalanlar art arda patlar ya da hep birlikte zıplar, yukarıdan kağıtlar yağar
   function bitir() {
-    D.son = 0; D.kalan = D.T.yuva ? D.og.filter(o => o.dok === undefined) : D.og.filter(gorunen); for (const o of D.og) if (!D.T.yuva && !o.uc && !D.kalan.includes(o)) o.bitti = true;
+    D.son = 0; D.kalan = D.T.yuva ? D.og.filter(o => o.dok === undefined) : D.og.filter(gorunen); for (const o of D.og) if (!D.T.yuva && !o.uc && !o.kac && !D.kalan.includes(o)) o.bitti = true;
     banner('Yaşasın, kazandın!'); Ses.kutla(); Ses.soyle(SES.kut_son ? 'kut_son' : 'harika', null, true); konfeti(O.x, -190, 50); for (let i = 0; i < 34; i++) sac(rast(0, VW), rast(-260, -10), rast(-40, 40), rast(60, 200), { renk: KONF[i % 6], r: 11, omur: rast(1.6, 2.4), g: 130 });
     sozBitince(SON, () => { const f = D.bitince; D = null; P = []; banner(''); f(); });
   }
@@ -97,14 +117,15 @@ const Kutlama = (() => {
       if (D.T.yuva) { Object.assign(o, yuva(o.i, n)); continue; }
       const H = HAREKETI[D.ad]; if (!o.var) { o.var = true; H.gir(o); } H.git(o, dt);
     }
-    if (D.son !== null) { D.son += dt; if (D.kalan.length && (D.kalanT = (D.kalanT || 0) - dt) < 0) { D.kalanT = D.T.yuva ? .05 : .07; const o = D.kalan.shift(); if (D.T.yuva) o.dok = D.t; else if (!o.bitti && !o.uc) vur(o, true); } return; }
+    if (D.son !== null) { D.son += dt; if (D.kalan.length && (D.kalanT = (D.kalanT || 0) - dt) < 0) { D.kalanT = D.T.yuva ? .05 : .07; const o = D.kalan.shift(); if (D.T.yuva) o.dok = D.t; else if (!o.bitti && !o.uc && !o.kac) vur(o, true); } return; }
     if (D.t < GIR) return; D.bos = !D.say && Ses.konusuyor ? 0 : D.bos + dt; // yönerge okunurken beklemek sayılmaz
     if (D.bos > 4.4 && !D.gosterdi && !D.say) { const o = hedef(); if (o) { D.gosterdi = true; vur(o); } } // hiç dokunmayana Zıpmır bir tanesini kendisi gösterir
     const tamam = D.og.every(o => o.bitti || o.dok !== undefined && D.t - o.dok > 1); if (tamam && !(D.T.yuva && Ses.konusuyor) || D.t > GIR + D.sonSn || D.bos > D.bosSn) bitir();
   }
-  const MEYVE = { elma: '#ff4b4b', muz: '#ffd92e', cilek: '#ff4766', karpuz: '#ff6b7d', uzum: '#9d5be6' };
-  // Zıpmır meyveyi beklerken ağzını açar, yerken çiğner
-  function durus(p) { if (D?.ad !== 'meyveler' || D.son !== null) return p; const c = D.t - (D.ye ?? -9); return { ...p, mouth: D.og.some(o => o.uc && !o.bitti) || c < .7 && Math.sin(c * 26) > 0 ? 'acik' : 'gulus' }; }
+  const MEYVE = { elma: '#ff4b4b', muz: '#ffd92e', cilek: '#ff4766', karpuz: '#ff6b7d', uzum: '#9d5be6', havuc: '#ff9a2e', domates: '#ff4b4b', misir: '#ffd92e', patlican: '#7b45b8', biber: '#4fb848', bezelye: '#8fd14f' };
+  const yedir = () => D?.ad === 'meyveler' || D?.ad === 'sebzeler';
+  // Zıpmır yiyeceği beklerken ağzını açar, yerken çiğner
+  function durus(p) { if (!yedir() || D.son !== null) return p; const c = D.t - (D.ye ?? -9); return { ...p, mouth: D.og.some(o => o.uc && !o.bitti) || c < .7 && Math.sin(c * 26) > 0 ? 'acik' : 'gulus' }; }
 
   // ---- Çizim: her nesne hazır resimden basılır (kalipAl), büyüyüp dönerken yeni resim yapılmaz ----
   function ciz(g) {

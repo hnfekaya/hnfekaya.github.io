@@ -46,7 +46,7 @@ const Cocuk = (arac) => {
   const N = (ta, fi, k = 1.04) => V(Math.sin(ta * D) * Math.cos(fi * D) * 44 * k, Math.sin(fi * D) * 43 * k + 1, Math.cos(ta * D) * Math.cos(fi * D) * 42 * k - 1.5);
   const kay = (a, b, u) => a + (b - a) * u;
   function sacYap(kafa, A) {
-    const P = [], NR = [], C = [], U = [], X = [], uzay = A.aks === 'uzay', sapka = ['sapka', 'bere', 'korsan'].includes(A.aks) || (uzay && A.model === 'topuz'), ana = new T.Color(A.sac), koyu = ana.clone().multiplyScalar(.6), acik = ana.clone().lerp(new T.Color('#ffd9a8'), .03 + .3 * Math.min(1, (ana.r + ana.g + ana.b) / 1.4)).multiplyScalar(1.12), c = new T.Color(); let no = 0;
+    const P = [], NR = [], C = [], U = [], X = [], uzay = A.aks === 'uzay', sapka = ['sapka', 'bere', 'korsan', 'hasir', 'dinobas'].includes(A.aks) || (uzay && A.model === 'topuz'), ana = new T.Color(A.sac), koyu = ana.clone().multiplyScalar(.6), acik = ana.clone().lerp(new T.Color('#ffd9a8'), .03 + .3 * Math.min(1, (ana.r + ana.g + ana.b) / 1.4)).multiplyScalar(1.12), c = new T.Color(); let no = 0;
     const basta = p => { if (uzay && !sapka) { const m = Math.hypot(p.x, p.y - 1, p.z); if (m > 55) p.set(p.x * 55 / m, (p.y - 1) * 55 / m + 1, p.z * 55 / m); } if (sapka && p.y > 4) { const m = Math.hypot(p.x, p.y - 1, p.z + 1.5); if (m > 43) { const k = 43 / m; p.set(p.x * k, (p.y - 1) * k + 1, (p.z + 1.5) * k - 1.5); } } return p; };
     // tutam(noktalar, kalınlık, {yassi, kok, uc, n}): kök ve uç kalınlık oranı
     function tutam(nok, r, o = {}) {
@@ -171,6 +171,25 @@ const Cocuk = (arac) => {
       const n = 72, m = 8, P = [], U = [], X = []; for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const f = (i / n - .5) * Math.PI * 2, v = j / m, on = Math.cos(f) ** 2, r = 50.5 + v * (5 + 17 * (1 - on)); P.push(Math.sin(f) * r, 9 + v * (9 + 33 * on ** 1.3), Math.cos(f) * r - 2); U.push(i / n, v); if (i < n && j < m) { const q = i * (m + 1) + j; X.push(q, q + m + 1, q + 1, q + 1, q + m + 1, q + m + 2); } }
       const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(P, 3)); q.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); q.setIndex(X); q.computeVertexNormals();
       k.add(M(q, mat('#ffffff', { roughness: .9, side: T.DoubleSide, map: tuval(1024, 256, g => { g.fillStyle = koyu; g.fillRect(0, 0, 1024, 256); g.fillStyle = '#ffc52e'; g.fillRect(0, 0, 1024, 26); g.translate(512, 150); g.scale(1.35, 2.5); amblem.pati(g); }) })));
+    },
+    hasir(k) {
+      const orgu = tuval(128, 128, g => { g.fillStyle = '#f3cf7a'; g.fillRect(0, 0, 128, 128); for (let y = 0; y < 128; y += 16) for (let x = 0; x < 128; x += 16) { g.fillStyle = (x + y) / 16 % 2 ? '#e2b455' : '#fbe09a'; g.fillRect(x + 1, y + 2, 14, 12); } }); orgu.wrapS = orgu.wrapT = T.RepeatWrapping; orgu.repeat.set(9, 3);
+      const m = mat('#ffffff', { map: orgu, roughness: 1, side: T.DoubleSide }), g = new T.Group(); g.position.y = 6; k.add(g);
+      g.add(M(new T.SphereGeometry(50, 44, 20, 0, Math.PI * 2, 0, Math.PI * .5), m, 0, 14, -3, 1, .84, 1), M(new T.LatheGeometry([[49, 1.5], [60, 0], [72, 1.5], [82, 6], [82.5, 8], [72, 4], [60, 2.500], [49, 3]].map(([x, y]) => new T.Vector2(x, y)), 60), m, 0, 14, -3));
+      const b = M(new T.TorusGeometry(49.5, 4.2, 12, 60), mat('#ff5c7f', { roughness: .8 }), 0, 20, -3, 1, 1, 1.5); b.rotation.x = Math.PI / 2; g.add(b); const c = cicek('#ffffff', 1.7); c.position.set(25, 23, 42); c.rotation.set(-.1, .5, 0); g.add(c);
+    },
+    dinobas(k) {
+      const yesil = mat('#5fc46a', { roughness: .9 }), beyaz = mat('#ffffff', { roughness: .4 }), kara = mat('#1f1a30', { roughness: .3 }), g = new T.Group(); g.position.y = 4; k.add(g);
+      g.add(M(new T.SphereGeometry(50.5, 44, 22, 0, Math.PI * 2, 0, Math.PI * .5), mat('#5fc46a', { roughness: .9, side: T.DoubleSide }), 0, 14, -3, 1, .96, 1)); const h = M(new T.TorusGeometry(48, 5, 12, 60), mat('#49a855', { roughness: 1 }), 0, 17, -3, 1, 1, 1.2); h.rotation.x = Math.PI / 2; g.add(h);
+      for (let i = 0; i < 5; i++) { const a = .16 - i * .36, d = M(new T.ConeGeometry(8.5 - i * .5, 20 - i * 1.5, 4), mat('#ffc52e', { roughness: .7 }), 0, 14 + Math.cos(a) * 56, -3 + Math.sin(a) * 56, .55, 1, 1); d.rotation.x = a; g.add(d); }
+      for (const [x, b] of [[-15, 1], [15, 1]]) { const d = M(new T.ConeGeometry(7.5, 17 * b, 4), mat('#ffc52e', { roughness: .7 }), x, 66, 4, 1, 1, .6); d.rotation.z = -x * .022; g.add(d); }
+      g.add(birlestir([-3, -2, -1, 0, 1, 2, 3].map(i => { const a = i * .27, d = M(new T.ConeGeometry(5, 11, 4), null, Math.sin(a) * 50, 9, Math.cos(a) * 50 * 1.02 - 2); d.rotation.set(Math.PI, a, 0); return d; }), beyaz)); // alındaki dişler
+      for (const s of [-1, 1]) { const e = new T.Group(); e.add(M(kure(12, 24, 18), yesil), M(kure(8.5, 22, 16), beyaz, 0, 1, 5.5), M(kure(4.6, 18, 14), kara, 0, 1.5, 10.8), M(kure(1.5, 10, 8), beyaz, 1.6, 3.6, 14.6)); e.position.set(s * 23, 50, 27); e.rotation.y = s * .2; g.add(e, M(kure(2.2, 12, 8), mat('#3c8f48'), s * 7, 33, 43.5)); }
+    },
+    gokkusagitac(k) {
+      yarimTac(k, '#ffffff', 8); const g = new T.Group(); g.position.set(0, 49, 8); k.add(g);
+      ['#ff6b5e', '#ff9f3a', '#ffd43a', '#5fc46a', '#4fa3f5', '#9b6cf0'].forEach((r, i) => g.add(M(new T.TorusGeometry(35 - i * 4.1, 2.3, 10, 40, Math.PI), mat(r, { roughness: .5 }), 0, 0, 0, 1, 1, 1.6)));
+      const b = mat('#ffffff', { roughness: 1 }); for (const s of [-1, 1]) for (const [x, y, z, r] of [[25, 0, 3, 10], [35, -2, 2, 8], [16, -2, 3, 7.5], [28, 6, 1, 7]]) g.add(M(kure(r, 20, 14), b, s * x, y, z));
     },
     unicorn(k, parlak) {
       yarimTac(k, '#ff8fb5', 8); const t = tuval(64, 128, g => { g.fillStyle = '#fff1c2'; g.fillRect(0, 0, 64, 128); g.strokeStyle = '#ffb51e'; g.lineWidth = 7; for (let y = -64; y < 160; y += 21.333) { g.beginPath(); g.moveTo(-4, y + 25); g.lineTo(68, y - 1); g.stroke(); } }); t.wrapS = T.RepeatWrapping;

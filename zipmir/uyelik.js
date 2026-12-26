@@ -10,7 +10,7 @@ const Uyelik = (() => {
   const tl = n => n.toLocaleString('tr', { minimumFractionDigits: 2 }) + ' TL';
   // Anne baba köşesindeki bölüm
   function yaz() {
-    const son = Yol.plan(Yol.simdi()), ad = Yol.ad(son);
+    const ad = DUNYA[Yol.plan(Yol.simdi()).d].ad; // göğü değişse de dünyanın kendi adı
     $('#uDurum').textContent = uye() ? 'Açık' : 'Kapalı'; $('#uDurum').classList.toggle('acik', uye());
     $('#uYazi').textContent = uye() ? `Deneme açık. ${new Date(K.uyelik.bitis).toLocaleDateString('tr', { day: 'numeric', month: 'long' })} gününe kadar bütün dünyalar oynanabilir.`
       : (K.uyelik ? 'Deneme süresi bitti. ' : '') + (Yol.bekliyor() ? `Çocuğun ${ad} dünyasını bitirdi. Sıradaki dünya ${Yol.ad(Yol.plan(K.yol))} üyelikle açılır. Açık dünyalar ve Dersler ekranı ücretsiz kalır.`

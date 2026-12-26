@@ -1,12 +1,12 @@
 // Seviye sistemi: yaşa göre başlangıç, öğrenme hızına göre ilerleme.
 // Her dersin üç basamağı var (0 = kapalı). Burada çizim yok; yalnızca K (cihazdaki kayıt) değişir.
 const BASAMAK = ['Kapalı', 'Tanıma', 'Eşleştirme', 'Düşünme'];
-const ACILIS = ['renkler', 'meyveler', 'hayvanlar', 'vucut', 'zitlar', 'sayilar', 'sekiller', 'harfler'];
+const ACILIS = ['renkler', 'meyveler', 'hayvanlar', 'vucut', 'tasitlar', 'zitlar', 'sebzeler', 'sayilar', 'duygular', 'sekiller', 'hava', 'harfler'];
 const BASLANGIC = {
   3: { renkler: 1, meyveler: 1, hayvanlar: 1 },
-  4: { renkler: 1, meyveler: 1, hayvanlar: 1, vucut: 1, zitlar: 1, sayilar: 1 },
-  5: { renkler: 2, meyveler: 2, hayvanlar: 2, vucut: 2, zitlar: 2, sayilar: 1, sekiller: 1 },
-  6: { renkler: 3, meyveler: 3, hayvanlar: 3, vucut: 2, zitlar: 3, sayilar: 2, sekiller: 2, harfler: 1 }
+  4: { renkler: 1, meyveler: 1, hayvanlar: 1, vucut: 1, tasitlar: 1, zitlar: 1, sebzeler: 1, sayilar: 1 },
+  5: { renkler: 2, meyveler: 2, hayvanlar: 2, vucut: 2, tasitlar: 2, zitlar: 2, sebzeler: 2, sayilar: 1, duygular: 1, sekiller: 1 },
+  6: { renkler: 3, meyveler: 3, hayvanlar: 3, vucut: 2, tasitlar: 3, zitlar: 3, sebzeler: 3, sayilar: 2, duygular: 2, sekiller: 2, hava: 2, harfler: 1 }
 };
 const GEREKEN = { yavas: 3, normal: 2, hizli: 1 }; // basamak atlamak için art arda kaç iyi ders. Hızlı ve kusursuz ders de bir sayılır: ilk basamakta iki seçenek var, üç soru şansla da bilinebilir
 // Aralıklı tekrar: yanlış bilinen nesne sonraki derste yeniden sorulur, doğru bilinen giderek uzayan aralarla geri gelir.
@@ -66,15 +66,19 @@ const Seviye = (() => {
   // Sıradaki ders: önce yeni açılan, sonra en az oynanan
   function oneri(simdi) { const a = acik().filter(id => id !== simdi); return a.find(id => il(id).yeni) || a.sort((p, q) => il(p).n - il(q).n)[0] || simdi || ACILIS[0]; }
   const say = d => Object.keys(K.bil || {}).filter(n => durum(n) === d), tekrar = () => say('tekrar');
-  function sifirla() { K.il = {}; K.son = []; K.oge = {}; K.bil = {}; K.boncuk = {}; K.bitti = {}; K.yol = 1; K.yolB = {}; uygula(yas(), true); }
+  function sifirla() { K.il = {}; K.son = []; K.oge = {}; K.bil = {}; K.boncuk = {}; K.bitti = {}; K.yol = 1; K.yolB = {}; K.dongu = 0; uygula(yas(), true); }
   return { il, yas, yasKur, yasBak, yeniDers, acik, seviye, hazir, gerek, dersBitti, elle, oneri, oncelik, durum, say, eskiBil, tekrar, sifirla, ortalama: () => ort(K.son || []), dersOrt: id => ort(il(id).s) };
 })();
 // Basamağa göre soru türleri. bul: adını duy, bul. Diğerleri yeni görevler olarak açılır.
 // Cümlesi henüz seslendirilmemiş soru sorulmaz: yerine sesi olan başka bir nesne ya da "Hangisi farklı?" gelir.
 const SORU_TUR = {
   renkler: [['bul', 'bul', 'bul'], ['bul', 'farkli', 'esles'], ['esles', 'bellek', 'farkli']],
-  meyveler: [['bul', 'bul', 'bul'], ['bul', 'farkli', 'bul'], ['golge', 'bellek', 'farkli']],
-  hayvanlar: [['bul', 'bul', 'bul'], ['bul', 'farkli', 'bul'], ['golge', 'bellek', 'farkli']],
+  meyveler: [['bul', 'bul', 'bul'], ['bul', 'farkli', 'bul'], ['golge', 'bilmece', 'bellek']],
+  hayvanlar: [['bul', 'bul', 'bul'], ['bul', 'farkli', 'bul'], ['golge', 'bilmece', 'bellek']],
+  tasitlar: [['bul', 'bul', 'bul'], ['bul', 'golge', 'farkli'], ['bilmece', 'golge', 'bellek']],
+  sebzeler: [['bul', 'bul', 'bul'], ['bul', 'golge', 'farkli'], ['bilmece', 'golge', 'bellek']],
+  duygular: [['bul', 'bul', 'bul'], ['bul', 'farkli', 'bilmece'], ['bilmece', 'bellek', 'bilmece']],
+  hava: [['bul', 'bul', 'bul'], ['bul', 'farkli', 'bilmece'], ['bilmece', 'bellek', 'bilmece']],
   sekiller: [['bul', 'bul', 'bul'], ['bul', 'farkli', 'bul'], ['golge', 'bellek', 'farkli']],
   vucut: [['bul', 'bul', 'bul'], ['bul', 'is', 'bul'], ['is', 'bellek', 'is']],
   zitlar: [['bul', 'farkli', 'golge'], ['farkli', 'golge', 'ters'], ['ters', 'golge', 'bellek']],
@@ -82,7 +86,7 @@ const SORU_TUR = {
   harfler: [['bul', 'golge', 'bul'], ['bul', 'ilk', 'golge'], ['ilk', 'bellek', 'golge']]
 };
 // Tekrar sorusu: bir şeyi gerçekten bilip bilmediği ancak başka bir soruyla anlaşılır. Çocuğun o nesnede henüz bilmediği tür seçilir
-const TEKRAR_TUR = { renkler: ['bul', 'esles'], meyveler: ['bul', 'golge'], hayvanlar: ['bul', 'golge'], sekiller: ['bul', 'golge'], vucut: ['bul', 'is'], zitlar: ['bul', 'ters', 'golge'], sayilar: ['bul', 'kac'], harfler: ['bul', 'ilk', 'golge'] };
+const TEKRAR_TUR = { renkler: ['bul', 'esles'], meyveler: ['bul', 'golge', 'bilmece'], hayvanlar: ['bul', 'golge', 'bilmece'], tasitlar: ['bul', 'golge', 'bilmece'], sebzeler: ['bul', 'golge', 'bilmece'], duygular: ['bul', 'bilmece'], hava: ['bul', 'bilmece'], sekiller: ['bul', 'golge'], vucut: ['bul', 'is'], zitlar: ['bul', 'ters', 'golge'], sayilar: ['bul', 'kac'], harfler: ['bul', 'ilk', 'golge'] };
 const RENGI = { kirmizi: 'elma', sari: 'muz', mavi: 'damla', yesil: 'kurbaga', mor: 'uzum' }; // "Bu hangi renk?" resimleri
 // Her harfin resmi. Ğ hiçbir sözcüğün başında olmadığı için onun resmi "dağ", ona "hangi harfle başlar" sorulmaz
 const ILK = Object.fromEntries(Object.entries({
@@ -102,6 +106,7 @@ function soruMetni(d, D) {
     case 'esles': return ['ne_renk', 'Bu hangi renk?'];
     case 'kac': return ['kac', 'Kaç elma var?'];
     case 'ilk': return ['ilk_' + id, ILK[id][1] + ' hangi harfle başlar?'];
+    case 'bilmece': return ['bil_' + id, SES['bil_' + id]?.[2]];
     case 'is': return ['is_' + id, 'Neyle ' + ISI[id] + '?'];
     default: return ['soru_' + id, D.soru(ad)];
   }

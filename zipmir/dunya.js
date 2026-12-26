@@ -1,6 +1,6 @@
-// Dünya çizimleri. Işık hep sağ üstten gelir. Oyunda geliş sırası yol.js içindeki DUNYA_SIRA'dır.
+// Dünya çizimleri. Işık hep sağ üstten gelir. Oyunda geliş sırası yol.js içindeki DUNYA_SIRA'dır. Sonradan eklenen dünyalar dunyalar.js'te.
 // plat: yüzen tahtanın renkleri. susuz: bu dünyada göl ve dere parkuru çıkmaz.
-// Gece: ikinci turda aynı dünyalar yıldızlı gökle yeniden gelir (arkaCiz'in son değeri).
+// Dünyalar bir kez dolaşılınca başka gökle yeniden gelir: GOK, arkaCiz'in gok değeri.
 const DUNYA = [
   { ad: 'Bahçe', gok: ['#2fb2f2', '#8fdcf7', '#fff1c4'], gunes: ['#fff3b0', '#ffd84d'], bulut: ['#ffffff', '#cdeefb'], ust: '#6ccb3f', ustAcik: '#a4e65a', ustKoyu: '#3f9c33', toprak: '#b06a3b', toprakKoyu: '#8a4d2c', leke: '#c98552', su: '#22a7dd', suAcik: '#7fe0f5', plat: ['#d99355', '#b06a3b', '#f0b77d'] },
   { ad: 'Göl', gok: ['#0fa3b8', '#7fe0d2', '#fff0b8'], gunes: ['#fffbe0', '#ffe27a'], bulut: ['#ffffff', '#bdeee6'], ust: '#ffd986', ustAcik: '#fff0b8', ustKoyu: '#e5a94c', toprak: '#e2a65a', toprakKoyu: '#c07f3c', leke: '#f2c27c', su: '#0b8fae', suAcik: '#6fe3df', plat: ['#e7b06a', '#b57a3e', '#f8d294'] },
@@ -10,6 +10,13 @@ const DUNYA = [
   { ad: 'Şeker Diyarı', gok: ['#ff94cb', '#ffc9e6', '#fff4dc'], gunes: ['#fffbe8', '#ffe08a'], bulut: ['#ffffff', '#ffd3ec'], ust: '#ff9ccb', ustAcik: '#ffd1e8', ustKoyu: '#e0649f', toprak: '#a5663f', toprakKoyu: '#7c4629', leke: '#c98a5e', su: '#e85fa6', suAcik: '#ffc0e0', plat: ['#fff0dc', '#e8b98c', '#ffffff'] },
   { ad: 'Deniz Altı', gok: ['#8ff0f2', '#25a7d8', '#0d62a8'], gunes: ['#ffffff', '#d8ffff'], bulut: ['#ffffff', '#bfeef5'], ust: '#ffdf9a', ustAcik: '#fff2c9', ustKoyu: '#dba55a', toprak: '#cf9560', toprakKoyu: '#a06a48', leke: '#e6b583', su: '#0b8fae', suAcik: '#6fe3df', plat: ['#ff9f8f', '#d9604f', '#ffcbbf'], susuz: true },
   { ad: 'Uzay', gok: ['#150e45', '#43298f', '#a75bc8'], gunes: ['#ffe9b8', '#ffb469'], bulut: ['#e8dcff', '#b79cf0'], ust: '#d5cff2', ustAcik: '#f3f0ff', ustKoyu: '#9d92d0', toprak: '#6e64a8', toprakKoyu: '#4b4286', leke: '#8d83c4', su: '#5a7be0', suAcik: '#b9ccff', plat: ['#b7c3f5', '#7482cf', '#e6ebff'], susuz: true }
+];
+// Gökler. tul: uzak katmanların üstüne inen renk. Sıra yol.js'te: her turda bir sonraki
+const GOK = [
+  { ad: '' },
+  { ad: 'Yıldızlı ', gok: ['#1b1650', '#4a3a9c', '#9a6cc4'], bulut: ['#8d7fd0', '#6a5bb5'], tul: 'rgba(38,24,110,.5)' },
+  { ad: 'Gökkuşaklı ', gok: ['#7f9bf5', '#ffb3d9', '#fff3cf'], bulut: ['#ffffff', '#ffd6ec'], tul: 'rgba(255,170,215,.24)' },
+  { ad: 'Fenerli ', gok: ['#3a2166', '#b84a78', '#ffbd78'], bulut: ['#e893a6', '#b5628c'], tul: 'rgba(98,30,92,.4)' }
 ];
 const KW = 1400, KUP = 640, KALT = 60;
 const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -144,14 +151,14 @@ const KATMAN = [
   ]
 ];
 const katmanBellek = {};
-function katmanlar(d, olcek, gece) {
-  const o = Math.min(1.5, Math.max(.5, Math.round(olcek * 4) / 4)), ad = q => d + '/' + q + (gece ? 'g' : ''), k = ad(o); for (let q = o; q <= 1.5; q += .25) if (katmanBellek[ad(q)]) return katmanBellek[ad(q)]; // çizim hafifleyince büyük resimler yeniden yapılmaz
+function katmanlar(d, olcek, gok) {
+  const o = Math.min(1.5, Math.max(.5, Math.round(olcek * 4) / 4)), ad = q => d + '/' + q + '/' + gok, k = ad(o); for (let q = o; q <= 1.5; q += .25) if (katmanBellek[ad(q)]) return katmanBellek[ad(q)]; // çizim hafifleyince büyük resimler yeniden yapılmaz
   if (!katmanBellek[k]) { const e = Object.keys(katmanBellek); if (e.length > 3) delete katmanBellek[e[0]]; } // telefonun belleği dolmasın: en çok dört dünya hazır durur
   return katmanBellek[k] ||= KATMAN[d].map((K, i) => { // uzak katmanlar küçük çizilir, büyütülünce yumuşar (alan derinliği)
     const c = document.createElement('canvas'), q = o * [.36, .55, .85][i]; c.width = KW * q; c.height = (KUP + KALT) * q;
     const g = c.getContext('2d'); g.scale(q, q); g.translate(0, KUP); g.lineCap = g.lineJoin = 'round';
     const tekrar = (dizi, f) => dizi.forEach(n => { for (const dx of [-KW, 0, KW]) { if (n[0] + dx < -460 || n[0] + dx > KW + 460) continue; g.save(); g.translate(dx, 0); f(n); g.restore(); } });
-    K.ciz(g, tekrar); if (gece) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(38,24,110,.5)'; g.fillRect(0, 0, c.width, c.height); } return { c, p: K.p };
+    K.ciz(g, tekrar); if (gok) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = GOK[gok].tul; g.fillRect(0, 0, c.width, c.height); } return { c, p: K.p };
   });
 }
 const bulutKalip = {};
@@ -163,22 +170,31 @@ function bulutCiz(g, x, y, s, [a, b]) {
   g.save(); g.translate(x, y); g.scale(s, s); const yol = () => { g.beginPath(); for (const [u, v, r] of [[-46, 0, 24], [-14, -18, 34], [26, -10, 30], [56, 4, 20]]) { g.moveTo(u + r, v); g.arc(u, v, r, 0, 7); } g.rect(-48, 0, 106, 24); };
   g.save(); g.beginPath(); g.rect(-90, -70, 190, 94); g.clip(); yol(); g.fillStyle = b; g.fill(); g.clip(); g.fillStyle = a; g.beginPath(); g.ellipse(14, -20, 66, 34, 0, 0, 7); g.fill(); g.restore(); g.restore();
 }
-// Gök, güneş, bulutlar ve uzak katmanlar. cx: kamera, t: saniye, gece: aynı dünyanın yıldızlı hali, yuk: kameranın yükseldiği kadar (yakın katman daha çok iner)
+// Kâğıt fener: ışığıyla birlikte bir kez çizilir, sonra resim olarak basılır
+const fenerler = {};
+function fenerBas(g, x, y, s, i) {
+  const c = fenerler[i] ||= (() => { const c = document.createElement('canvas'), q = c.getContext('2d'), [a, b] = [['#ffb347', '#ffe9a8'], ['#ff7a5c', '#ffd9a0'], ['#ff8fb8', '#ffe3d0']][i]; c.width = c.height = 240; q.translate(120, 120); q.scale(1.6, 1.6); const ay = q.createRadialGradient(0, 0, 6, 0, 0, 72); ay.addColorStop(0, 'rgba(255,214,120,.65)'); ay.addColorStop(1, 'rgba(255,190,100,0)'); q.fillStyle = ay; q.fillRect(-75, -75, 150, 150);
+    const gr = q.createLinearGradient(0, -26, 0, 26); gr.addColorStop(0, a); gr.addColorStop(1, b); q.fillStyle = gr; q.beginPath(); q.moveTo(-17, -20); q.quadraticCurveTo(0, -31, 17, -20); q.quadraticCurveTo(25, 4, 14, 24); q.lineTo(-14, 24); q.quadraticCurveTo(-25, 4, -17, -20); q.fill(); q.fillStyle = 'rgba(150,50,40,.55)'; q.fillRect(-14, 22, 28, 4); q.fillStyle = '#fff8d6'; q.beginPath(); q.ellipse(0, 14, 7, 9, 0, 0, 7); q.fill(); return c; })();
+  g.drawImage(c, x - 75 * s, y - 75 * s, 150 * s, 150 * s);
+}
+// Gök, güneş, bulutlar ve uzak katmanlar. cx: kamera, t: saniye, gok: GOK'taki sıra, yuk: kameranın yükseldiği kadar (yakın katman daha çok iner)
 const yildizlar = (g, w, h, cx, t, n = 70) => { g.fillStyle = '#fff'; for (let i = 0; i < n; i++) { g.globalAlpha = .3 + Math.abs(Math.sin(t * .9 + i * 1.7)) * .7; g.beginPath(); g.arc(((rnd(i) * w * 1.1 - cx * .01) % w + w) % w, rnd(i + 99) * h, .9 + rnd(i + 7) * 2, 0, 7); g.fill(); } g.globalAlpha = 1; };
-function arkaCiz(g, d, w, h, gy, cx, t, olcek, gece, yuk = 0) {
-  const D = DUNYA[d], gr = g.createLinearGradient(0, gy - Math.max(760, gy), 0, gy), G0 = gece ? ['#1b1650', '#4a3a9c', '#9a6cc4'] : D.gok;
+function arkaCiz(g, d, w, h, gy, cx, t, olcek, gok = 0, yuk = 0) {
+  const D = DUNYA[d], gr = g.createLinearGradient(0, gy - Math.max(760, gy), 0, gy), gece = gok === 1, G0 = GOK[gok].gok || D.gok;
   G0.forEach((r, i) => gr.addColorStop([0, .62, 1][i], r)); g.fillStyle = gr; g.fillRect(0, 0, w, h);
   const sx = w * .8, sy = Math.max(95, gy - 560), R = 52, uzay = d === 7, deniz = d === 6;
-  if (uzay || gece) yildizlar(g, w, Math.max(200, gy - 120), cx, t);
-  if (deniz && !gece) { g.fillStyle = '#fff'; for (let i = 0; i < 5; i++) { const x = w * (i * .24 - .05) + Math.sin(t * .5 + i) * 18; g.globalAlpha = .1 + .05 * Math.sin(t * .8 + i * 2); g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 70, 0); g.lineTo(x - 60, gy); g.lineTo(x - 210, gy); g.fill(); } g.globalAlpha = 1; }
+  if (uzay || gece) yildizlar(g, w, Math.max(200, gy - 120), cx, t); if (gok === 3) yildizlar(g, w, Math.max(160, gy * .45), cx, t, 26);
+  if (deniz && !gok) { g.fillStyle = '#fff'; for (let i = 0; i < 5; i++) { const x = w * (i * .24 - .05) + Math.sin(t * .5 + i) * 18; g.globalAlpha = .1 + .05 * Math.sin(t * .8 + i * 2); g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 70, 0); g.lineTo(x - 60, gy); g.lineTo(x - 210, gy); g.fill(); } g.globalAlpha = 1; }
   else if (gece && !uzay) { g.fillStyle = '#fff3c4'; g.globalAlpha = .18; g.beginPath(); g.arc(sx, sy, R * 1.5, 0, 7); g.fill(); g.globalAlpha = 1; g.beginPath(); g.arc(sx, sy, R * .8, 0, 7); g.fill(); g.fillStyle = '#e9d596'; for (const [a, b, r] of [[-12, -8, 8], [14, 12, 6], [8, -20, 5]]) { g.beginPath(); g.arc(sx + a, sy + b, r, 0, 7); g.fill(); } }
-  else if (!uzay) {
+  else if (!uzay || gok > 1) {
     g.fillStyle = D.gunes[1]; g.globalAlpha = .22; for (const k of [2.3, 1.6]) { g.beginPath(); g.arc(sx, sy, R * k, 0, 7); g.fill(); } g.globalAlpha = 1;
     g.fillStyle = D.gunes[1]; g.beginPath(); g.arc(sx, sy, R, 0, 7); g.fill(); g.fillStyle = D.gunes[0]; g.beginPath(); g.arc(sx + 7, sy - 7, R * .78, 0, 7); g.fill();
   }
-  if ((d === 0 || d === 5) && !gece) { const kx = w * .42 - cx * .02 % 60, ky = gy - 40, kr = Math.min(w * .62, 430); g.globalAlpha = .5; ['#ff8f8f', '#ffc06b', '#ffe987', '#a6e59a', '#8fd0ff', '#c3a6ff'].forEach((r, i) => { g.strokeStyle = r; g.lineWidth = 15; g.beginPath(); g.arc(kx, ky, kr - i * 14, Math.PI, 0); g.stroke(); }); g.globalAlpha = 1; }
-  if (!uzay && !deniz) for (let i = 0; i < 6; i++) { const W = w + 320, x = ((rnd(i + 3) * W + i * 210 - cx * (.03 + i * .008) - t * (4 + i)) % W + W) % W - 160; bulutBas(g, x, gy - 330 - rnd(i + 8) * Math.max(240, gy - 460), .62 + rnd(i) * .6, gece ? ['#8d7fd0', '#6a5bb5'] : D.bulut); }
-  for (const K of katmanlar(d, olcek, gece)) { let x = -((cx * K.p) % KW); if (x > 0) x -= KW; for (; x < w; x += KW) g.drawImage(K.c, x - 1, gy - KUP + yuk * (.5 + K.p * .8), KW + 2, KUP + KALT); }
+  if (gok === 2) { const kr = Math.min(w * .66, gy * .74, 560); g.globalAlpha = .82; ['#ff7f86', '#ffb45c', '#ffe46e', '#93dd86', '#79c2ff', '#b592ff'].forEach((r, i) => { g.strokeStyle = r; g.lineWidth = 20; g.beginPath(); g.arc(w * .46, gy - 30, kr - i * 19, Math.PI, 0); g.stroke(); }); g.globalAlpha = 1; } // gökkuşağı bütün göğü sarar
+  if ((d === 0 || d === 5) && !gok) { const kx = w * .42 - cx * .02 % 60, ky = gy - 40, kr = Math.min(w * .62, 430); g.globalAlpha = .5; ['#ff8f8f', '#ffc06b', '#ffe987', '#a6e59a', '#8fd0ff', '#c3a6ff'].forEach((r, i) => { g.strokeStyle = r; g.lineWidth = 15; g.beginPath(); g.arc(kx, ky, kr - i * 14, Math.PI, 0); g.stroke(); }); g.globalAlpha = 1; }
+  if (!uzay && !deniz) for (let i = 0; i < 6; i++) { const W = w + 320, x = ((rnd(i + 3) * W + i * 210 - cx * (.03 + i * .008) - t * (4 + i)) % W + W) % W - 160; bulutBas(g, x, gy - 330 - rnd(i + 8) * Math.max(240, gy - 460), .62 + rnd(i) * .6, GOK[gok].bulut || D.bulut); }
+  if (gok === 3) for (let i = 0; i < 9; i++) { const W = w + 160, s = .45 + rnd(i + 21) * .75, x = ((rnd(i + 33) * W + i * 170 - cx * (.03 + s * .05) + Math.sin(t * .6 + i) * 12) % W + W) % W - 80, H = gy - 40; fenerBas(g, x, H - (rnd(i + 51) * H + t * (7 + s * 8)) % H, s, i % 3); } // yükselen fenerler
+  for (const K of katmanlar(d, olcek, gok)) { let x = -((cx * K.p) % KW); if (x > 0) x -= KW; for (; x < w; x += KW) g.drawImage(K.c, x - 1, gy - KUP + yuk * (.5 + K.p * .8), KW + 2, KUP + KALT); }
 }
 // Zemin: x0..x1 arası toprak
 function zeminCiz(g, d, x0, x1, gor0, gor1, alt) {
@@ -189,8 +205,10 @@ function zeminCiz(g, d, x0, x1, gor0, gor1, alt) {
     const n = i * 7 + j * 31, x = i * 130 + rnd(n) * 90, y = 72 + j * 96 + rnd(n + 1) * 46, r = rnd(n + 2);
     if (r < .5) { g.fillStyle = D.leke; g.beginPath(); g.ellipse(x, y, 14 + r * 26, 9 + r * 12, 0, 0, 7); g.fill(); }
     else if (r < .74) { g.fillStyle = D.toprakKoyu; g.beginPath(); g.ellipse(x, y, 16, 12, .3, 0, 7); g.fill(); g.fillStyle = D.leke; g.beginPath(); g.ellipse(x + 3, y - 3, 11, 7, .3, 0, 7); g.fill(); }
-    else if (r < .84 && [0, 2, 3].includes(d)) { g.save(); g.translate(x, y); g.rotate(r * 9); g.fillStyle = '#fff6e6'; g.beginPath(); g.roundRect(-15, -4, 30, 8, 4); g.fill(); for (const s of [-15, 15]) for (const q of [-4, 4]) { g.beginPath(); g.arc(s, q, 6, 0, 7); g.fill(); } g.restore(); }
-    else if (r < .84 && d === 5) { ['#ff6fa5', '#7fd0ff', '#ffe27a', '#fff'].forEach((c, k) => { g.save(); g.translate(x + (k % 2) * 24, y + k * 9); g.rotate(rnd(n + k) * 6); g.fillStyle = c; g.beginPath(); g.roundRect(-8, -3, 16, 6, 3); g.fill(); g.restore(); }); }
+    else if (r < .84 && Array.isArray(D.gomulu)) { g.save(); g.translate(x, y); g.rotate(r * 5); D.gomulu.forEach((c, k) => { g.fillStyle = c; g.beginPath(); g.ellipse(k * 17 - 17, k % 2 * 7, 8, 6.5, 0, 0, 7); g.fill(); g.strokeStyle = '#5fae3f'; g.lineWidth = 3; g.beginPath(); g.moveTo(k * 17 - 17, k % 2 * 7 - 6); g.lineTo(k * 17 - 14, k % 2 * 7 - 14); g.stroke(); }); g.restore(); } // turp, havuç
+    else if (r < .84 && D.gomulu === 'yildiz') { g.save(); g.translate(x, y); g.rotate(r * 9); g.scale(.17, .17); g.fillStyle = '#ffd98a'; g.fill(yolBellek[YILDIZ_YOL] ||= new Path2D(YILDIZ_YOL)); g.restore(); }
+    else if (r < .84 && ([0, 2, 3].includes(d) || D.gomulu === 'kemik')) { g.save(); g.translate(x, y); g.rotate(r * 9); g.fillStyle = '#fff6e6'; g.beginPath(); g.roundRect(-15, -4, 30, 8, 4); g.fill(); for (const s of [-15, 15]) for (const q of [-4, 4]) { g.beginPath(); g.arc(s, q, 6, 0, 7); g.fill(); } g.restore(); }
+    else if (r < .84 && (d === 5 || D.gomulu === 'konfeti')) { ['#ff6fa5', '#7fd0ff', '#ffe27a', '#fff'].forEach((c, k) => { g.save(); g.translate(x + (k % 2) * 24, y + k * 9); g.rotate(rnd(n + k) * 6); g.fillStyle = c; g.beginPath(); g.roundRect(-8, -3, 16, 6, 3); g.fill(); g.restore(); }); }
     else if (r < .84 && [1, 4, 6].includes(d)) { g.save(); g.translate(x, y); g.rotate(r * 9); g.fillStyle = '#ff9a7a'; g.beginPath(); for (let k = 0; k < 10; k++) { const q = k % 2 ? 7 : 16; g.lineTo(Math.cos(k * .628) * q, Math.sin(k * .628) * q); } g.fill(); g.restore(); }
   }
   g.fillStyle = D.ustKoyu; g.beginPath(); g.moveTo(a, 0); g.lineTo(a, 30); for (let i = Math.floor(a / 34); i * 34 < b; i++) g.arc(i * 34 + 17, 29, 17, Math.PI, 0, true); g.lineTo(b, 0); g.fill();

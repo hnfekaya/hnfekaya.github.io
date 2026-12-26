@@ -13,7 +13,15 @@ const HEDIYELER = [
   { id: 'unicorn', kac: 45, tur: 'aks', v: 'unicorn', ad: 'Tek boynuz tacı' },
   { id: 't_gezegen', kac: 53, tur: 'ust', v: ['#3b3a86', 'gezegen'], ad: 'Gezegen tişörtü' },
   { id: 'pelerin', kac: 61, tur: 'aks', v: 'pelerin', ad: 'Kahraman pelerini' },
-  { id: 'uzay', kac: 70, tur: 'aks', v: 'uzay', ad: 'Uzay başlığı' }
+  { id: 'uzay', kac: 70, tur: 'aks', v: 'uzay', ad: 'Uzay başlığı' },
+  { id: 't_araba', kac: 82, tur: 'ust', v: ['#ffd95c', 'araba'], ad: 'Araba tişörtü' },
+  { id: 'hasir', kac: 94, tur: 'aks', v: 'hasir', ad: 'Hasır şapka' },
+  { id: 't_maymun', kac: 107, tur: 'ust', v: ['#5fc4b0', 'maymun'], ad: 'Maymun tişörtü' },
+  { id: 'dinobas', kac: 120, tur: 'aks', v: 'dinobas', ad: 'Dinozor başlığı' },
+  { id: 't_gunes', kac: 134, tur: 'ust', v: ['#4fa8ee', 'gunes'], ad: 'Güneş tişörtü' },
+  { id: 'gokkusagitac', kac: 148, tur: 'aks', v: 'gokkusagitac', ad: 'Gökkuşağı tacı' },
+  { id: 't_tekboynuz', kac: 164, tur: 'ust', v: ['#b9a2f5', 'tekboynuz'], ad: 'Tek boynuz tişörtü' },
+  { id: 't_yildizlar', kac: 180, tur: 'ust', v: ['#3b3a86', 'yildizlar'], ad: 'Yıldızlı gece tişörtü' }
 ];
 // Hediye paketi (100'lük kare, ortası 0)
 function kutuCiz(q) {

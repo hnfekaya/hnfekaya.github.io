@@ -4,22 +4,24 @@ const DUNYA_SIRA = [0, 3, 1, 4, 5, 2, 6, 7], ADIM = 6;
 const ARKADAS = { 0: ['tavsan', 'Tavşan'], 3: ['sincap', 'Sincap'], 1: ['ordek', 'Ördek'], 4: ['deve', 'Deve'], 5: ['ayicik', 'Ayıcık'], 2: ['penguen', 'Penguen'], 6: ['ahtapot', 'Ahtapot'], 7: ['uzayli', 'Uzaylı'] };
 // Parkur parçaları: [en az zorluk, N: ders nesnesi taşır, B: mavi boncuk taşır, sulu mu]. Çizimleri oyun.js içindeki bolumKur'da
 const PARCA = { tas: [0, 'N'], plat: [0, 'N'], su: [0, 'N', 1], mantar: [0, 'NB'], plat2: [0, 'NB'], gol: [0, 'NB', 1], cift: [0, 'B'], kirpi: [1, 'N'], merdiven: [1, 'NB'], ada: [1, 'NB', 1], zincir: [1, 'B'], oynar: [2, 'NB'], ikitas: [2, 'N'] };
-// Durakların sırası. S soru, H dört hareket, b boncuklu koşu, h kayıp harf, K eşini bul kartları (yalnızca kartlı seviyelerde)
-const ISKELET = ['SHSbhbKSb', 'SbHShbKSb', 'HSbShbKSb', 'bSKSHhbSb', 'SbhSKbHSb'];
+// Durakların sırası. S soru, H dört hareket, b boncuklu koşu, h kayıp harf, n nesneli koşu, O oyun durağı (her seviyede OYUNLAR'dan sıradaki ikisi)
+const ISKELET = ['SHnSbhOnbSOnb', 'SbOHnSnhbOnSb', 'HnSbOnShbOSnb', 'bOSnHhbSnOnSb', 'SnhObSbHnOSnb'], OYUNLAR = ['baloncuk', 'sapka', 'kart'];
+// Günlük sürenin ya da molanın bitmesine az kalmışsa seviye kısa kurulur (Sure.azKaldi). K eşini bul kartları, yalnızca kartlı seviyelerde
+const KISA = ['SHSbhbKSb', 'SbHShbKSb', 'HSbShbKSb', 'bSKSHhbSb', 'SbhSKbHSb'];
 const Yol = (() => {
-  const plan = n => { const w = Math.floor((n - 1) / ADIM), k = (n - 1) % ADIM, tur = Math.floor(w / 8), kucuk = Seviye.yas() < 5; return { n, w, k, d: DUNYA_SIRA[w % 8], gece: tur % 2 === 1, ucus: k === ADIM - 1, kart: k === 1 || k === 3, z: Math.min(kucuk ? 1 : 3, Math.floor((n - 1) / 7)) }; };
+  const plan = n => { const w = Math.floor((n - 1) / ADIM), k = (n - 1) % ADIM, tur = Math.floor(w / 8), kucuk = Seviye.yas() < 5; return { n, w, k, d: DUNYA_SIRA[w % 8], gece: tur % 2 === 1, ucus: k === ADIM - 1, kart: k === 1 || k === 3, oyun: [0, 1].map(i => OYUNLAR[(w * (ADIM - 1) + k + i) % 3]), z: Math.min(kucuk ? 1 : 3, Math.floor((n - 1) / 7)) }; };
   const ad = p => (p.gece ? 'Yıldızlı ' : '') + DUNYA[p.d].ad;
   // Çocuğun bulunduğu seviye. Sıradaki dünya üyelik bekliyorsa açık son dünyanın son durağı; büyük düğme o zaman bu dünyanın seviyelerini sırayla yeniden açar
   const simdi = () => { let w = plan(K.yol).w; while (Uyelik.kapali(w)) w--; return Math.min(K.yol, (w + 1) * ADIM); }, bekliyor = () => simdi() < K.yol;
   const sirada = () => { const n = simdi(), ilk = n - ADIM + 1; return !bekliyor() ? n : Math.max(2, G.yol >= ilk && G.yol < n ? G.yol + 1 : ilk); }; // 1. seviyenin parkuru hep aynı, yeniden oynatılmaz
   // Dersler ekranından serbest oyun: ulaşılan dünyalardan biri, son görülenden başka
-  function serbest() { const p = plan(simdi()), acik = DUNYA_SIRA.slice(0, p.w + 1); return { ...p, n: 0, d: kar(acik.filter(d => d !== K.sonD))[0] ?? acik[0], gece: p.w > 7 && Math.random() < .5, ucus: false, kart: Math.random() < .4 }; }
+  function serbest() { const p = plan(simdi()), acik = DUNYA_SIRA.slice(0, p.w + 1); return { ...p, n: 0, d: kar(acik.filter(d => d !== K.sonD))[0] ?? acik[0], gece: p.w > 7 && Math.random() < .5, ucus: false, kart: Math.random() < .4, oyun: kar([...OYUNLAR]).slice(1) }; }
   // Parça adları: * ders nesnesi, ** iki nesne, + mavi boncuk. Önce geçen seferkinden farklı parçalar gelir.
-  function parkur(p) {
+  function parkur(p, uzun) {
     const son = K.parkur || [], sec = [], uygun = t => Object.keys(PARCA).filter(k => PARCA[k][0] <= p.z && PARCA[k][1].includes(t) && !(PARCA[k][2] && DUNYA[p.d].susuz));
     const al = t => { const a = uygun(t), yeni = a.filter(k => !sec.includes(k)), k = kar(yeni.length ? yeni : a).sort((x, y) => son.includes(x) - son.includes(y))[0]; sec.push(k); return k; };
     const bas = p.n === 1 ? ['duz**', 'tas*', 'plat*', 'duz**'] : Math.random() < .5 ? ['duz**', al('N') + '*', al('N') + '*', 'duz**'] : ['duz**', al('N') + '*', 'duz**', al('N') + '*'];
-    const i = p.n === 1 ? 0 : kar(ISKELET.map((_, i) => i).filter(i => i !== K.iskelet))[0], dizi = [...ISKELET[i]].filter(c => c !== 'K' || p.kart).map(c => c === 'b' ? al('B') + '+' : c === 'h' ? 'harf' : c);
+    const i = p.n === 1 ? 0 : kar(ISKELET.map((_, i) => i).filter(i => i !== K.iskelet))[0], oyun = [...p.oyun], dizi = [...(uzun ? ISKELET : KISA)[i]].filter(c => c !== 'K' || p.kart).map(c => ({ b: () => al('B') + '+', n: () => al('N') + '*', h: () => 'harf', K: () => 'kart', O: () => oyun.shift() }[c]?.() || c));
     K.parkur = sec; K.iskelet = i; return [...bas, ...dizi];
   }
   // Seviyenin dersi: açık derslerden en uzun süredir oynanmayanı, hiç oynanmamış olan önce. Son iki ders hemen geri gelmez.

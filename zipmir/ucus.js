@@ -1,12 +1,12 @@
 // Uçuş seviyesi: her dünyanın son durağı. Zıpmır balonlara tutunup uçar, dokundukça yükselir. Engel ve soru yok; yolun sonunda yeni bir arkadaş bekler.
 const Ucus = (() => {
   const TAVAN = () => YAN ? 300 : Math.max(200, Math.min(440, GY - 330)); // balonlar ekranın üstüne taşmasın; yatayda kamera yükselir
-  function kur(B, secim) {
-    const T = TAVAN(), yer = u => -70 - u * (T - 10); let x = 700; const oge = kar([...secim, ...secim]).slice(0, 9), harfSira = 4; // u: 0 alçak, 1 yüksek
+  function kur(B, secim, uzun) {
+    const T = TAVAN(), yer = u => -70 - u * (T - 10); let x = 700; const N = uzun ? 15 : 9, oge = kar([...secim, ...secim, ...secim]).slice(0, N), harfSira = N >> 1, boncuk = [0, 1, 2].map(i => Math.floor(N / 3 * (i + .5))); // u: 0 alçak, 1 yüksek
     B.hiz = Seviye.yas() < 5 ? 215 : 245;
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < N; i++) {
       const a = Math.random(), b = Math.random(), n = 7; for (let j = 0; j < n; j++) { const u = j / (n - 1), k = i % 3 === 2 ? .5 + .5 * Math.sin(u * Math.PI * 2 + a * 6) : a + (b - a) * (.5 - .5 * Math.cos(u * Math.PI)); B.mama.push({ x: x + j * 62, y: yer(k) }); }
-      B.nesne.push({ x: x + 560, y: yer(b), i: oge[i % oge.length] }); if (i % 3 === 1) B.boncuk.push({ x: x + 200, y: yer(a > .5 ? .1 : .9) }); if (i === harfSira) { const ara = /* önceki nesnenin adı bitsin */ Math.max(200, (Ses.sure(adSesi(B.D.nesne[oge[i % oge.length]][0])) + .3) * B.hiz); B.harf.x = x + 560 + ara; B.harf.y = yer(.35); x += ara; } x += 720;
+      B.nesne.push({ x: x + 560, y: yer(b), i: oge[i % oge.length] }); if (boncuk.includes(i)) B.boncuk.push({ x: x + 200, y: yer(a > .5 ? .1 : .9) }); if (i === harfSira) { const ara = /* önceki nesnenin adı bitsin */ Math.max(200, (Ses.sure(adSesi(B.D.nesne[oge[i % oge.length]][0])) + .3) * B.hiz); B.harf.x = x + 560 + ara; B.harf.y = yer(.35); x += ara; } x += 720;
     }
     B.son = x + 520;
   }

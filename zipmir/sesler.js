@@ -125,6 +125,9 @@ const Ses = (() => {
     su: ef(t => { gurultu(t, .4, .7, 1100); nota(700, t + .05, .16, 'sine', .14, ana, 260); }), kon: ef(t => gurultu(t, .05, .18, 350)),
     yanlis: ef(t => { nota(300, t, .16, 'sine', .22, ana); nota(240, t + .15, .26, 'sine', .22, ana); }),
     kutla: ef(t => [0, 4, 7, 12, 7, 12, 16].forEach((k, i) => { nota(523 * 2 ** (k / 12), t + i * .11, .4, 'triangle', .22, ana); nota(261 * 2 ** (k / 12), t + i * .11, .3, 'sine', .14, ana); })),
+    // Kutlama: patlayan balon, çakılan el, ısırılan meyve
+    patla: ef(t => { gurultu(t, .07, 1.1, 1500); nota(420, t, .09, 'triangle', .3, ana, 90); }), sak: ef(t => { gurultu(t, .05, 1.3, 2300); gurultu(t + .018, .07, .7, 1100); }),
+    ham: ef(t => { for (const i of [0, .15, .29]) { gurultu(t + i, .07, .8 - i, 1300); nota(210, t + i, .07, 'triangle', .16, ana, 130); } }),
     miyav: ef(t => { const o = ac.createOscillator(), q = ac.createBiquadFilter(), k = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(520, t); o.frequency.linearRampToValueAtTime(820, t + .14); o.frequency.linearRampToValueAtTime(560, t + .5); q.type = 'bandpass'; q.Q.value = 3; q.frequency.setValueAtTime(900, t); q.frequency.linearRampToValueAtTime(2100, t + .16); q.frequency.linearRampToValueAtTime(800, t + .5); k.gain.setValueAtTime(0, t); k.gain.linearRampToValueAtTime(.3, t + .06); k.gain.linearRampToValueAtTime(0, t + .52); o.connect(q); q.connect(k); k.connect(ana); o.start(t); o.stop(t + .55); })
   };
 })();

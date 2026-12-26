@@ -36,5 +36,5 @@ const Sure = (() => {
   for (const o of ['pointerdown', 'keydown']) addEventListener(o, () => { dokunus = Date.now(); }, true);
   // Oyun arkaya geçerken ya da kapanırken son saniyeler de yazılır. Kayıt bu arada başka yerden değiştiyse (yedek, uygulamanın kurtardığı kayıt) üstüne yazılmaz
   const sonYaz = () => { try { if (localStorage.getItem('zipmir') === kaydet.son) yaz(); } catch { } }; addEventListener('visibilitychange', () => { if (document.hidden) sonYaz(); }); addEventListener('pagehide', sonYaz);
-  return { gun, gunBak, doldu, say, kalan, azKaldi, molaGerek, molaBasla, molaBitir };
+  return { gun, gunBak, doldu, say, kalan, molayaKalan, azKaldi, molaGerek, molaBasla, molaBitir };
 })();

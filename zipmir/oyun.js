@@ -115,7 +115,7 @@ function basla(no, yol = 0) {
 function zipla() {
   if (G.ekran !== 'oyun' || G.dur) return;
   if (G.ipucu) { G.ipucu = null; $('#ipucu').hidden = true; }
-  if (G.faz !== 'kos') return; if (G.B.ucus) return Ucus.yuksel();
+  if (G.faz === 'bitis') return Kutlama.siradaki(); if (G.faz !== 'kos') return; if (G.B.ucus) return Ucus.yuksel();
   if (O.yer || O.su || O.havada < .1) { O.vy = -830; O.yer = false; O.zip = 1; O.su = false; O.sq = -.16; O.havada = 1; Ses.zip(); toz(O.x, O.y, 5); }
   else if (O.zip < 2) { O.vy = -730; O.zip = 2; O.sq = -.12; Ses.zip(true); for (let i = 0; i < 7; i++) parcaEkle(O.x + (i - 3) * 9, O.y, (i - 3) * 30, 60, '#fff', 5, .4); }
   else O.tampon = .13;
@@ -287,8 +287,8 @@ function secenekDokun(vx, vy) {
 function bitir() {
   G.faz = 'bitis'; G.bitT = 0; konfeti(O.x, -170, 80); Ses.kutla(); const id = G.B.D.id; K.sonDersler = [...K.sonDersler, id].slice(-30); Hediye.topla(G.boncuk, G.mama); hudYaz(); let h = {};
   if (!G.B.ucus) { K.bitti[id] = (K.bitti[id] || 0) + 1; K.boncuk[id] = (K.boncuk[id] || [0, 0, 0]).map((v, i) => v || G.boncuk[i] ? 1 : 0); h = Seviye.dersBitti(id, G.sonuc); G.sonuc = []; } // uçuşta soru yok, dersin ilerlemesi değişmez
-  Object.assign(h, Yol.tamam(G.B.plan, G.boncuk), { harf: G.B.harf.yeni && G.B.harf.h }); G.haber = h; kaydet(); Ses.soyle(['bitti', ...(h.usta ? ['usta'] : []), ...(h.yukari || h.acilan || h.dunya ? ['yeni_gorev'] : [])], null, true);
-  sonra(2.6, () => { goster('bitti'); bittiYaz(); });
+  Object.assign(h, Yol.tamam(G.B.plan, G.boncuk), { harf: G.B.harf.yeni && G.B.harf.h }); G.haber = h; kaydet();
+  Kutlama.baslat(() => { goster('bitti'); bittiYaz(); const b = $('#bitti').style; b.pointerEvents = 'none'; setTimeout(() => { b.pointerEvents = ''; }, 900); /* hızlı hızlı patlatan çocuk yeni açılan düğmeye basmasın */ Ses.soyle([...(h.usta ? ['usta'] : []), ...(h.yukari || h.acilan || h.dunya ? ['yeni_gorev'] : [])], null, true); }); // haberler, yazıldıkları kart açılınca okunur
 }
 
 // ---- Döngü ----
@@ -297,7 +297,7 @@ function adim(dt) {
   G.t += dt; for (const z of zamanlar.slice()) { z.t -= dt; if (z.t <= 0) { zamanlar.splice(zamanlar.indexOf(z), 1); z.f(); } }
   if (G.ekran === 'oyun' && G.B) {
     if (G.durak) { G.durak.t += G.faz === 'soru' ? dt : 0; if (G.durak.sevinT !== undefined) G.durak.sevinT += dt; }
-    OYUN_DURAK[G.faz]?.adim(G.durak, dt); if (G.faz === 'hareket') hareketSay(dt); if (G.faz === 'bitis') G.bitT += dt;
+    OYUN_DURAK[G.faz]?.adim(G.durak, dt); if (G.faz === 'hareket') hareketSay(dt); if (G.faz === 'bitis') { G.bitT += dt; Kutlama.adim(dt); }
     ipucuBak(); if (!G.ipucu) { for (let i = 0; i < 2; i++) fizik(dt / 2); kahramanIzle(dt); }
     const orta = G.faz !== 'kos', ikili = kahramanVar(), gv = G.faz === 'soru' && G.durak?.govde, hx = gv ? VW / 2 + AR.ara : YAN && orta && G.faz !== 'hareket' ? (G.faz === 'bitis' ? Math.max(185, KENAR() - 35) : KENAR()) : G.faz === 'bitis' ? Math.max(VW * (ikili ? .4 : .27), VW / 2 - 190) : orta ? VW / 2 + (ikili ? (G.faz === 'hareket' ? 64 : 48) : 0) - (YAN ? VW * .05 : 0) : Math.min(VW * .32, 280), ust = YAN ? UST + 6 : 190, hz = gv ? Math.min(2.7, (GY - (YAN ? ust : 215)) / 158, VW / (YAN ? 375 : 150)) : G.faz === 'hareket' ? Math.min(ikili ? 1.8 : 1.95, (GY - ust) / 175, VW / (ikili ? 300 : 230)) : G.faz === 'bitis' ? 1.08 : 1;
     G.ox += (hx - G.ox) * Math.min(1, dt * 4); G.z += (hz - G.z) * Math.min(1, dt * 4); G.boy += ((orta ? 1 : KOSU_BOY()) - G.boy) * Math.min(1, dt * 4); G.cx = O.x - G.ox; kameraYuksel(dt);
@@ -326,7 +326,7 @@ function durusSec(t = G.t) {
     if (d.sevinT !== undefined) return DURUSLAR.sevin(d.sevinT); if (d.hazirlik || d.son) return DURUSLAR.selam(t);
     const u = d.basladi ? d.tekrarT : d.t, n = Math.floor(u / d.h.sure); if (d.basladi && d.h.say && n >= d.h.say) return DURUSLAR.bekle(t); return HAREKET[d.h.poz]((u % d.h.sure) / d.h.sure, n);
   }
-  if (G.faz === 'bitis') return HAREKET.dans((G.bitT % .9) / .9, Math.floor(G.bitT / .9));
+  if (G.faz === 'bitis') return Kutlama.durus(HAREKET.dans((G.bitT % .9) / .9, Math.floor(G.bitT / .9)));
   if (G.B.ucus && !O.yer) return Ucus.durus(t);
   if (O.su) return DURUSLAR.yuz(t); if (O.carp > .3) return DURUSLAR.carp(); if (!O.yer) return DURUSLAR.zipla(O.vy); if (O.vx < 30) return DURUSLAR.bekle(t);
   return DURUSLAR.kos(O.faz);
@@ -410,7 +410,7 @@ function ciz() {
     g.font = `800 54px ${YAZI}`; g.lineWidth = 11; g.strokeStyle = '#7b4fd6'; g.strokeText(y.yazi, 0, 0); g.fillStyle = '#fff'; g.fillText(y.yazi, 0, 0); g.restore();
   }
   g.restore();
-  if (G.durak) OYUN_DURAK[G.faz]?.ciz(g, G.durak, t);
+  if (G.durak) OYUN_DURAK[G.faz]?.ciz(g, G.durak, t); if (G.faz === 'bitis' && G.ekran === 'oyun') Kutlama.ciz(g);
   if (G.faz === 'soru' && G.durak?.govde) { // ipucu halkası: 6 saniye sonra ya da yanlıştan sonra yanıp söner; doğruysa yıldızlanır
     const q = G.durak, id = B.D.nesne[q.hedef][0], ip = q.t > 6 || Object.keys(q.yanlis).length; g.lineCap = 'round';
     if (q.kap) { const u = q.sevinT; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + u, r = 24 + u * 70; g.globalAlpha = Math.max(0, 1 - u * .8); g.save(); g.translate(q.yer.x + Math.cos(a) * r, q.yer.y + Math.sin(a) * r); g.rotate(a); esyaKalip(g, 'yildiz', 11); g.restore(); } g.globalAlpha = 1; }
@@ -521,7 +521,7 @@ document.querySelectorAll('.sesBtn').forEach(b => { b.onclick = () => { Ses.basl
 function dokun(e) {
   Ses.basla(); const k = 1 / (S / (cv.width / cv.clientWidth)), x = e.clientX * k, y = e.clientY * k;
   if (G.ekran !== 'oyun') { if (!['uyku', 'bitti'].includes(G.ekran) && !(G.ziplaT > 0)) { G.ziplaT = 1; Ses.zip(); if (G.ekran === 'acilis') Ses.miyav(); } return; }
-  if (G.faz === 'soru') secenekDokun(x, y); else if (OYUN_DURAK[G.faz]) OYUN_DURAK[G.faz].dokun(G.durak, x, y); else zipla();
+  if (G.faz === 'soru') secenekDokun(x, y); else if (OYUN_DURAK[G.faz]) OYUN_DURAK[G.faz].dokun(G.durak, x, y); else if (G.faz === 'bitis') Kutlama.dokun(x, y); else zipla();
 }
 cv.addEventListener('pointerdown', dokun); $('#ipucu').addEventListener('pointerdown', dokun);
 addEventListener('keydown', e => { if (e.target.closest?.('button,textarea,select,input')) return; if ([' ', 'ArrowUp'].includes(e.key) && !e.repeat) { e.preventDefault(); Ses.basla(); if (G.faz !== 'soru') zipla(); } if (['1', '2', '3'].includes(e.key) && G.faz === 'soru' && G.durak) { const y = secenekYeri(G.durak, +e.key - 1); secenekDokun(y.x, y.y); } if (e.key === 'Escape') duraklat(!G.dur); });

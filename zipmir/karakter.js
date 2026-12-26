@@ -54,7 +54,7 @@ const Uc = (() => {
   }
   const EL = (g, x, y, a, b, r, d = 0) => { g.beginPath(); g.ellipse(x, y, a, b, d, 0, 7); g.fillStyle = r; g.fill(); };
   const KOYU = '#2a1a3a';
-  // Zıpmır'ın yüzü Hanife'nin karakter resminden gelir (yuz.js). İfade: göz ve ağız parçaları değişir.
+  // Zıpmır'ın yüzü karakter resminden gelir (yuz.js). İfade: göz ve ağız parçaları değişir.
   const YR = {}, hazir = Promise.all(Object.entries(YUZ).map(([k, [kut, src]]) => new Promise(o => { const m = new Image(); m.onload = m.onerror = () => { YR[k] = [kut, m]; o(); }; m.src = src; })));
   const YE = 552, YB = 412, YO = .238; // resmin eni, boyu, ölçeği
   function kediYuzu(g, goz_, ag) {

@@ -24,7 +24,7 @@ const Kart = (() => {
   function dokun(d, x, y) {
     if (!d.oyna || d.kap || d.goster || d.sec.length > 1) return;
     const i = d.kartlar.findIndex((k, i) => { const p = yer(d, i); return Math.abs(x - p.x) < p.b / 2 + 5 && Math.abs(y - p.y) < p.b / 2 + 5; }), k = d.kartlar[i]; if (!k || k.es || k.acik) return;
-    k.acik = true; d.sec.push(k); Ses.mama(d.sec.length); const id = G.B.D.nesne[k.i][0]; Ses.soyle(adSesi(id)); if (d.sec.length < 2) return;
+    k.acik = true; d.sec.push(k); Ses.mama(d.sec.length); const id = G.B.D.nesne[k.i][0]; Ses.soyle(d.sec[1] && d.sec[0].i === k.i ? adSesi(id) : 'ad_' + id); if (d.sec.length < 2) return; // hayvanın sesi eşi bulununca duyulur: hızlı açılan kartlarda ses öteki hayvana karışmaz
     const [a, b] = d.sec; if (a.i === b.i) return sonra(.45, () => esles(d, a, b)); d.hata++;
     sozBitince(1, () => { a.acik = b.acik = false; d.sec = []; if (d.hata % 4 === 0) { d.goster = true; for (const k of d.kartlar) k.acik = true; sonra(1.6, () => { kapa(d); d.goster = false; }); } }); // dört yanlışta bir kartlar kısaca açılır
   }

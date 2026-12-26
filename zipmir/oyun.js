@@ -44,7 +44,7 @@ function bolumKur(no, yol = 0) {
   K.sonD = B.d; if (B.ucus) { Ucus.kur(B, secim, uzun); return B; }
   const mama = (a, b) => B.mama.push({ x: a, y: b });
   const yay = (cx, h, gen = 210, adet = 5) => { for (let i = 0; i < adet; i++) { const u = i / (adet - 1) * 2 - 1; mama(cx + u * gen / 2, -62 - h * (1 - u * u)); } };
-  const sozYolu = dizi => (Ses.sure(dizi) + .3) * B.hiz; // söz bitene kadar koşulan yol
+  const sozYolu = dizi => (Ses.sure(dizi) + .3) * B.hiz + 100; // söz bitene kadar koşulan yol. 100: zıplayan çocuk nesneyi biraz geç, sıradakini biraz erken alabilir
   const P = {
     duz: (N, Bn, cok) => { if (cok) { const ara = Math.max(300, sozYolu(adSesi(D.nesne[secim[sirada % n]][0]))); N(x + 120, -78); N(x + 120 + ara, -78); for (const u of [-60, 0, 60]) mama(x + 120 + ara / 2 + u, -55); x += ara - 300; } else if (N) { N(x + 260, -78); mama(x + 90, -55); mama(x + 150, -55); mama(x + 380, -55); mama(x + 440, -55); } else for (let i = 0; i < 5; i++) mama(x + 60 + i * 60, -55); x += 500; },
     tas: (N) => { B.engel.push({ tip: 'tas', x: x + 250 }); if (N) { N(x + 262, -212); mama(x + 150, -100); mama(x + 375, -100); } else yay(x + 260, 120); x += 520; },
@@ -89,8 +89,8 @@ function bolumKur(no, yol = 0) {
     const Bn = p.includes('+') ? (a, b) => B.boncuk.push({ x: a, y: b }) : null;
     const L = [B.engel, B.plat, B.mama, B.nesne, B.boncuk, B.durak], boy = L.map(l => l.length), suBoy = B.su.length;
     P[ad](N, Bn, p.includes('**'));
-    // Bu parçadaki ilk nesne, öncekinin adı (hayvansa sesi de) bitmeden alınacaksa parça o kadar ileri kayar
-    const soz = B.nesne.slice(boy[3]).map(o => [o.x, adSesi(D.nesne[o.i][0])]); if (ad === 'harf') soz.push([B.harf.x, ['ad_h' + B.harf.h]]); if (!soz.length) continue;
+    // Bu parçadaki ilk nesneye ya da durağa, öncekinin adı (hayvansa sesi de) bitmeden gelinecekse parça o kadar ileri kayar
+    const soz = B.nesne.slice(boy[3]).map(o => [o.x, adSesi(D.nesne[o.i][0])]); if (ad === 'harf') soz.push([B.harf.x, ['ad_h' + B.harf.h]]); if (!soz.length && B.durak.length > boy[5]) soz.push([B.durak[boy[5]].x, []]); if (!soz.length) continue;
     const kay = Math.max(0, sozSon - soz[0][0]); sozSon = soz.at(-1)[0] + kay + sozYolu(soz.at(-1)[1]); if (!kay) continue;
     L.forEach((l, i) => l.slice(boy[i]).forEach(o => { o.x += kay; })); for (const w of B.su.slice(suBoy)) { w[0] += kay; w[1] += kay; } if (ad === 'harf') B.harf.x += kay; x += kay;
   }
@@ -109,7 +109,7 @@ const ustteMi = (x, B) => !B.su.some(([a, b]) => x > a && x < b);
 function basla(no, yol = 0) {
   Object.assign(G, { ekran: 'oyun', no, yol, B: bolumKur(no, yol), faz: 'kos', cx: 0, cy: 0, z: 1, boy: KOSU_BOY(), mama: 0, parca: [], yazi: [], ipucu: null, t0: G.t, boncuk: [0, 0, 0], sonuc: [], haber: null, yuzdu: false, dur: false });
   Object.assign(O, { x: 60, y: 0, vx: 0, vy: 0, yer: true, zip: 0, su: false, carp: 0, muaf: 0, sq: 0, kayma: 0 }); Object.assign(AR, { iz: [], ara: 86, y: 0 }); G.B.durak.forEach(d => { d.bitti = false; });
-  G.d = G.B.d; G.gece = G.B.plan.gece; Ses.dunya(G.d); goster('oyun'); if (G.B.ucus) O.vy = -380; G.durak = null; zamanlar = []; $('#yaptim').hidden = $('#sayac').hidden = $('#noktalar').hidden = true; hudYaz(); banner(G.B.ucus ? `Seviye ${yol}: Uçuyoruz!` : (yol ? `Seviye ${yol}: ` : '') + DERSLER[no].ad, 2600); Ses.soyle(G.B.ucus ? 'slogan' : 'k_' + DERSLER[no].id);
+  G.d = G.B.d; G.gece = G.B.plan.gece; Ses.dunya(G.d); Ses.hazirla(['k_' + DERSLER[no].id, ...G.B.secim.flatMap(i => adSesi(DERSLER[no].nesne[i][0])), 'bildin', 'aferin', 'harika', 'super']); goster('oyun'); if (G.B.ucus) O.vy = -380; G.durak = null; zamanlar = []; $('#yaptim').hidden = $('#sayac').hidden = $('#noktalar').hidden = true; hudYaz(); banner(G.B.ucus ? `Seviye ${yol}: Uçuyoruz!` : (yol ? `Seviye ${yol}: ` : '') + DERSLER[no].ad, 2600); Ses.soyle(G.B.ucus ? 'slogan' : 'k_' + DERSLER[no].id);
 }
 function zipla() {
   if (G.ekran !== 'oyun' || G.dur) return;
@@ -169,9 +169,11 @@ const eskiYazi = () => { for (const y of G.yazi) y.t = Math.max(y.t, (y.sure || 
 const yakinSoz = () => { const son = O.x + (Ses.sure(['yuz']) + .3) * G.B.hiz * .8; return [...G.B.nesne, G.B.harf, ...G.B.durak].some(n => !n.al && !n.bitti && n.x > O.x && n.x < son); };
 function topla() {
   const B = G.B;
+  for (const n of B.nesne) if (!n.hazir && n.x - O.x < 900) { n.hazir = 1; Ses.hazirla(adSesi(B.D.nesne[n.i][0])); }
+  if (B.harf.x - O.x < 900 && !B.harf.hazir) { B.harf.hazir = 1; Ses.hazirla(['ad_h' + B.harf.h]); }
   for (const m of B.mama) if (!m.al && Math.abs(m.x - O.x) < 80 && degdi(m, 26)) { m.al = 1; G.mama++; Ses.mama(G.mama); hudYaz(); for (let i = 0; i < 4; i++) parcaEkle(m.x, m.y, (Math.random() - .5) * 160, (Math.random() - .5) * 160, '#ffe27a', 5, .35); }
-  for (const n of B.nesne) if (!n.al && Math.abs(n.x - O.x) < 110 && degdi(n, 44)) { n.al = 1; const [id, ad] = B.D.nesne[n.i]; Ses.nesne(); eskiYazi(); if (G.faz === 'kos') Ses.soyle(adSesi(id), null, true); G.yazi.push({ x: n.x, y: n.y - 60, yazi: ad, t: 0 }); konfeti(n.x, n.y, 14); }
-  const H = B.harf; if (H.x && !H.al && Math.abs(H.x - O.x) < 110 && degdi(H, 54)) { H.al = 1; H.yeni = Alfabe.al(H.h); const [resim, ad] = ILK['h' + H.h]; Ses.kutla(); eskiYazi(); if (SES['ad_h' + H.h]) Ses.soyle('ad_h' + H.h, null, true); G.yazi.push({ x: H.x, y: H.y - 60, yazi: ad, harf: H.h, resim, t: 0, sure: 2.4 }); konfeti(H.x, H.y, 40); }
+  for (const n of B.nesne) if (!n.al && Math.abs(n.x - O.x) < 110 && degdi(n, 44)) { n.al = 1; const [id, ad] = B.D.nesne[n.i]; Ses.nesne(); eskiYazi(); if (G.faz === 'kos') Ses.soyle(adSesi(id)); G.yazi.push({ x: n.x, y: n.y - 60, yazi: ad, t: 0 }); konfeti(n.x, n.y, 14); }
+  const H = B.harf; if (H.x && !H.al && Math.abs(H.x - O.x) < 110 && degdi(H, 54)) { H.al = 1; H.yeni = Alfabe.al(H.h); const [resim, ad] = ILK['h' + H.h]; Ses.kutla(); eskiYazi(); if (SES['ad_h' + H.h]) Ses.soyle('ad_h' + H.h); G.yazi.push({ x: H.x, y: H.y - 60, yazi: ad, harf: H.h, resim, t: 0, sure: 2.4 }); konfeti(H.x, H.y, 40); }
   B.boncuk.forEach((n, i) => { if (!n.al && Math.abs(n.x - O.x) < 90 && degdi(n, 36)) { n.al = 1; G.boncuk[i] = 1; Ses.boncuk(); konfeti(n.x, n.y, 18); hudYaz(); } });
 }
 

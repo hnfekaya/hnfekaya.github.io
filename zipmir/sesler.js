@@ -1,6 +1,6 @@
 // Ses: konuşma, müzik ve efektler. Zıpmır her cihazda aynı kayıtlı sesle (ses.mp3) konuşur.
 const Ses = (() => {
-  let ac, ana, muzikG, konusG, calan = null, sira = 0, zaman = null, dunya = 0, adim = 0, sonraki = 0;
+  let ac, ana, muzikG, konusG, calan = [], sira = 0, zaman = null, dunya = 0, adim = 0, sonraki = 0;
   let acik = true, muzikAcik = true;
   // Konuşma dosyası on dakikadan uzun: tamamı çözülürse 120 MB bellek tutar ve eski telefonu yorar. Bu yüzden sıkışık
   // hali durur, yalnızca söylenecek cümlenin parçası çözülür. İnen kısım hemen kullanılır, dosyanın bitmesi beklenmez.
@@ -30,7 +30,7 @@ const Ses = (() => {
   // Bir cümlenin çözülmüş parçası ve içindeki başlangıcı. Son söylenenler saklanır.
   const bellek = new Map();
   function parca(k) {
-    let p = bellek.get(k); bellek.delete(k); if (!p) { p = parcaCoz(k); p.catch(() => bellek.delete(k)); } bellek.set(k, p); if (bellek.size > 40) bellek.delete(bellek.keys().next().value); return p;
+    let p = bellek.get(k); bellek.delete(k); if (!p) { p = parcaCoz(k); p.then(v => { p.v = v; }, () => bellek.delete(k)); } bellek.set(k, p); if (bellek.size > 40) bellek.delete(bellek.keys().next().value); return p;
   }
   async function parcaCoz(k) {
     const [t, s, , d = 0] = SES[k], D = dosyalar[d]; await D.hazir(1); if (!D.hiz) throw 0;
@@ -74,37 +74,47 @@ const Ses = (() => {
     }
   }
   const ef = f => (...a) => { if (ac && acik && ac.state === 'running') f(ac.currentTime, ...a); };
-  // Sözler birbirine karışmasın: iki söz arasında ARA, hayvan sesinin önünde ve ardında HAYVAN_ARA kadar susulur. SON: dizi bittikten sonra (milisaniye)
-  const ARA = 250, HAYVAN_ARA = 450, SON = k => hayvan(k) ? 300 : 120, hayvan = k => !!k?.startsWith('hs_'), ara = (a, b) => hayvan(a) || hayvan(b) ? HAYVAN_ARA : ARA;
-  let soz = null, bekleyen = null; // soz: şimdi okunan dizi ve kaçıncı parçada olduğu. bekleyen: o bitince okunacak olan; yalnızca en son istenen bekler
-  // Nesnenin adı ve hayvanın sesi yarıda kesilmez. Ötekiler (soru, yönerge) çocuk cevap verince kesilebilir
-  const kesilmez = () => soz && soz.dizi.slice(soz.i).some(k => /^(ad|hs)_/.test(k));
-  const susun = () => { sira++; soz = bekleyen = null; try { calan?.stop(); } catch { } calan = null; if (muzikG) muzikG.gain.setTargetAtTime(.32, ac.currentTime, .15); };
-  // anahtarlar sırayla okunur, bitince sonra() çağrılır. bekle: okunan ne olursa olsun bitmesi beklenir (çocuğun dokunuşuyla değil, oyunun akışıyla gelen sözler)
+  // Sözler birbirine karışmasın: iki söz arasında ARA, hayvan sesinin önünde ve ardında HAYVAN_ARA kadar susulur. SON: dizi bittikten sonra (saniye)
+  const ARA = .25, HAYVAN_ARA = .45, SON = k => hayvan(k) ? .3 : .12, hayvan = k => !!k?.startsWith('hs_'), ara = (a, b) => hayvan(a) || hayvan(b) ? HAYVAN_ARA : ARA;
+  const YAKIN = .4; // yeni söz gelince, çalan parça bu kadar saniyede bitecekse bitmesi beklenir; daha uzunsa kısılır ki ses ekrandaki nesnenin gerisinde kalmasın
+  let soz = null, bekleyen = null; // soz: şimdi okunan dizi. bekleyen: o bitince okunacak olan, yalnızca en son istenen bekler
+  // Çalan parçayı kısar, sıradakileri iptal eder. Çalanın daha kaç saniye duyulacağını döndürür
+  function kes() {
+    const t = ac?.currentTime; let kalan = 0; calan = calan.filter(c => {
+      if (c.son <= t) return false; if (c.bas > t) { c.n.stop(); return false; } if (c.son - t <= YAKIN) { kalan = c.son - t + .1; return true; }
+      c.k.gain.setTargetAtTime(0, t, .03); c.n.stop(t + .12); kalan = .1; return false;
+    }); return kalan;
+  }
+  const susun = () => { sira++; soz = bekleyen = null; for (const c of calan) c.n.stop(); calan = []; if (muzikG) muzikG.gain.setTargetAtTime(.32, ac.currentTime, .15); };
+  // anahtarlar sırayla okunur, bitince sonra() çağrılır. bekle: okunan ne olursa olsun bitmesi beklenir (durağa gelince sorulan soru gibi, bir nesneye bağlı olmayan sözler)
   function soyle(anahtarlar, sonra, bekle) {
     const dizi = [].concat(anahtarlar).filter(k => SES[k]);
-    if (kesilmez() || bekle && soz) { if (!sonra && dizi.join() === soz.dizi.join()) bekleyen = null; else { bekleyen = [dizi, sonra]; if (ac && dizi[0]) parca(dizi[0]).catch(() => { }); } return; } // aynı söz okunurken yeniden istenirse baştan başlamaz
-    susun(); const no = sira; soz = { dizi, i: 0 };
-    if (ac) muzikG.gain.setTargetAtTime(.11, ac.currentTime, .05);
-    const siradaki = () => { const b = bekleyen; soz = bekleyen = null; soyle(...b); };
-    const bit = () => { if (no !== sira) return; if (bekleyen) return setTimeout(() => { if (no === sira) { siradaki(); sonra?.(); } }, ARA - SON(dizi.at(-1))); soz = null; if (ac) muzikG.gain.setTargetAtTime(.32, ac.currentTime, .3); sonra?.(); };
-    const oku = i => {
-      if (no !== sira) return; if (i >= dizi.length) return bit(); soz.i = i; if (bekleyen && !kesilmez()) return siradaki();
-      const s = SES[dizi[i]][1], sonraki = i + 1 < dizi.length ? ara(dizi[i], dizi[i + 1]) : SON(dizi[i]); let basladi = false, bitti = false;
-      const sus = ms => setTimeout(() => { if (!bitti) { bitti = true; oku(i + 1); } }, ms); if (!acik) return sus(Math.min(900, s * 600)); if (!ac) return sus(s * 1000 + sonraki);
-      const baslat = p => {
-        if (no !== sira || basladi) return; basladi = true; if (!p || !acik) return sus(s * 1000 + sonraki);
-        calan = ac.createBufferSource(); calan.buffer = p[0]; calan.connect(konusG); calan.onended = () => sus(sonraki - KUYRUK * 1000); calan.start(0, p[1], s + KUYRUK);
-        sus(s * 1000 + sonraki + 1500); // iPhone sesi geç başlatabilir: süre saatten değil, sesin gerçekten bitmesinden sayılır. Bitiş haberi hiç gelmezse oyun yine de sürer
-      };
-      parca(dizi[i]).then(baslat, () => baslat()); setTimeout(baslat, BEKLE); if (dizi[i + 1]) parca(dizi[i + 1]).catch(() => { }); // sıradaki cümle şimdiden çözülür, ara gereğinden uzun olmaz
-    };
-    oku(0);
+    if (soz && !sonra && dizi.join() === soz.dizi.join()) bekleyen = null; // aynı söz okunurken yeniden istenirse baştan başlamaz
+    else if (soz && bekle) { bekleyen = [dizi, sonra]; hazirla(dizi); } else oku(dizi, sonra, kes());
   }
+  // Parçaların hepsi ses kartının saatine göre baştan dizilir: ekran takılsa da ad ile hayvan sesinin arası açılmaz, ses geride kalmaz
+  async function oku(dizi, sonra, once) {
+    const no = ++sira; let bitti = false; soz = { dizi }; bekleyen = null; if (ac) muzikG.gain.setTargetAtTime(.11, ac.currentTime, .05);
+    const bit = () => {
+      if (no !== sira || bitti) return; bitti = true; const b = bekleyen; soz = null;
+      if (b) oku(b[0], b[1], ARA - SON(dizi.at(-1))); else if (ac) muzikG.gain.setTargetAtTime(.32, ac.currentTime, .3); sonra?.();
+    };
+    if (!dizi.length) return bit(); if (!ac || !acik) return setTimeout(bit, dizi.reduce((t, k) => t + (acik ? (SES[k][1] + ARA) * 1000 : Math.min(900, SES[k][1] * 600)), 0));
+    const parcalar = dizi.map(k => { const p = parca(k); return p.v || Promise.race([p.catch(() => { }), new Promise(o => setTimeout(o, BEKLE))]); }); let t = ac.currentTime + once, n;
+    for (const [i, k] of dizi.entries()) { // çözülmüş söz hemen başlar, karenin çizilmesini beklemez
+      const p = parcalar[i].then ? await parcalar[i] : parcalar[i], s = SES[k][1]; if (no !== sira) return; t = Math.max(t, ac.currentTime); n = null;
+      if (p) { const g = ac.createGain(); g.connect(konusG); n = ac.createBufferSource(); n.buffer = p[0]; n.connect(g); n.start(t, p[1], s + KUYRUK); calan.push({ n, k: g, bas: t, son: t + s }); }
+      t += s + (i + 1 < dizi.length ? ara(k, dizi[i + 1]) : SON(k));
+    }
+    if (n) n.onended = () => setTimeout(bit, (SON(dizi.at(-1)) - KUYRUK) * 1000); // iPhone sesi geç başlatabilir: bitiş saatten değil, sesin gerçekten bitmesinden anlaşılır. Haberi hiç gelmezse oyun yine de sürer
+    setTimeout(bit, (t - ac.currentTime + (n ? 1.5 : 0)) * 1000);
+  }
+  // Birazdan söylenecekleri şimdiden çözer ki nesne alınınca adı beklemeden duyulsun. Telefonu yormamak için sırayla
+  async function hazirla(dizi) { if (ac) for (const k of dizi) if (SES[k]) await parca(k).catch(() => { }); }
   // Dizinin aralarıyla birlikte kaç saniye sürdüğü
-  const sure = dizi => { const L = dizi.filter(k => SES[k]); return L.reduce((t, k, i) => t + SES[k][1] + (i ? ara(L[i - 1], k) / 1000 : 0), 0); };
+  const sure = dizi => { const L = dizi.filter(k => SES[k]); return L.reduce((t, k, i) => t + SES[k][1] + (i ? ara(L[i - 1], k) : 0), 0); };
   return {
-    basla, soyle, susun, sure, get konusuyor() { return !!soz; }, dunya: d => { if (d !== dunya) { dunya = d; adim = 0; } },
+    basla, soyle, susun, sure, hazirla, get konusuyor() { return !!soz; }, dunya: d => { if (d !== dunya) { dunya = d; adim = 0; } },
     get acik() { return acik; }, ac(v) { acik = v; if (ana) ana.gain.value = v ? 1 : 0; if (!v) susun(); },
     muzik(v) { muzikAcik = v; }, beklet(v) { if (!ac) return; if (v) { susun(); ac.suspend().catch(() => { }); } else ac.resume().catch(() => { }); },
     zip: ef((t, iki) => nota(iki ? 480 : 340, t, .18, 'square', .07, ana, iki ? 980 : 720)),

@@ -15,14 +15,13 @@ const Baloncuk = (() => {
   function tur(d, bekle) { const T = d.turlar[d.no]; Object.assign(d, { hedef: T.hedef, bal: T.dizi.map(i => ({ i })), say: 0, hata: 0, turT: 0, bosT: 0, tamam: 0 }); soyle(d, bekle); }
   function soyle(d, bekle) { const id = G.B.D.nesne[d.hedef][0], ses = 'bul_' + id; banner(harf(id) ? `Hadi ${id[1]} harfini bulalım!` : SES[ses][2], 0, ses); Ses.soyle(ses, null, bekle); }
   function adim(d, dt) { d.t += dt; d.turT += dt; d.bosT += dt; if (d.tamam) d.tamam += dt; }
-  const soz = (d, ses) => Ses.soyle(ses, null, d.say + d.hata > 1); // ilk dokunuş yönergeyi kesebilir, sonrakiler sayıyı ve adı yarıda kesmez
   const ipucu = d => !d.tamam && (d.bosT > (d.no ? 6 : 3.5) || d.hata > 2); // bekleyene ya da şaşırana doğru baloncuklar parlar
   function dokun(d, x, y) {
     if (d.kap || d.tamam || d.turT < .5) return;
     const k = d.bal.findIndex((b, i) => { const p = yer(d, i); return !b.pat && Math.hypot(x - p.x, y - p.y) < p.r + 5; }), b = d.bal[k]; if (!b) return;
     const p = yer(d, k), hedefte = d.bal.filter(b => b.i === d.hedef).length; d.bosT = 0;
-    if (b.i !== d.hedef) { b.yan = G.t; d.hata++; Ses.yanlis(); const id = G.B.D.nesne[b.i][0]; return soz(d, ['bu_' + id, ...hayvanSesi(id)]); }
-    b.pat = true; d.say++; Ses.mama(d.say); soz(d, 's' + d.say); konfeti(G.cx + p.x, p.y - GY, 10); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; parcaEkle(G.cx + p.x + Math.cos(a) * p.r * .8, p.y - GY + Math.sin(a) * p.r * .8, Math.cos(a) * 170, Math.sin(a) * 170, '#dffbff', 6, .45); }
+    if (b.i !== d.hedef) { b.yan = G.t; d.hata++; Ses.yanlis(); const id = G.B.D.nesne[b.i][0]; return Ses.soyle(['bu_' + id, ...hayvanSesi(id)]); }
+    b.pat = true; d.say++; Ses.mama(d.say); Ses.soyle('s' + d.say); konfeti(G.cx + p.x, p.y - GY, 10); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; parcaEkle(G.cx + p.x + Math.cos(a) * p.r * .8, p.y - GY + Math.sin(a) * p.r * .8, Math.cos(a) * 170, Math.sin(a) * 170, '#dffbff', 6, .45); }
     if (d.say < hedefte) return;
     d.tamam = .001; sozBitince(.8, () => {
       if (G.durak !== d) return; if (d.no + 1 < d.turlar.length) { d.no++; Ses.zip(); return tur(d); }

@@ -31,7 +31,7 @@ const Yedek = (() => {
   function sema() {
     const ders = DERSLER.map(D => D.id), oge = new Set(DERSLER.flatMap(D => D.nesne.map(n => n[0]))), dersMi = k => ders.includes(k), ogeMi = k => oge.has(k), tur = [...new Set(Object.values(TEKRAR_TUR).flat())], hed = t => HEDIYELER.filter(h => h.tur === t).map(h => h.v), ust = [...KAHRAMAN.ust, ...hed('ust')];
     return {
-      dogum: alan({ y: tam(2000, 2100), a: tam(1, 12), sec: mi }), yasU: tam(3, 6), sinir: bir([15, 30, 45, 60]), muzik: mi, oto: mi, hiz: bir(Object.keys(GEREKEN)),
+      dogum: alan({ y: tam(2000, 2100), a: tam(1, 12), sec: mi }), yasU: tam(3, 6), sinir: bir([15, 30, 45, 60]), molaAra: bir([5, 8, 15, 20, 0]), muzik: mi, oto: mi, hiz: bir(Object.keys(GEREKEN)),
       avatar: v => v === null ? null : alan({ model: bir(KAHRAMAN.model), sac: bir(KAHRAMAN.sac), goz: bir(KAHRAMAN.goz), ten: bir(KAHRAMAN.ten), ust: bir(ust.map(u => u[0])), amblem: bir(ust.map(u => u[1])), alt: bir(KAHRAMAN.alt.map(u => u[0])), altTur: bir(KAHRAMAN.alt.map(u => u[1])), ayak: bir(KAHRAMAN.ayak), aks: bir([...KAHRAMAN.aks, ...hed('aks')]) }, AVATAR0)(v),
       il: harita(dersMi, alan({ b: tam(0, 3), n: SAYI, iyi: SAYI, zor: SAYI, s: dizi(VAR, 6), usta: mi, yeni: mi, kapali: mi }, { iyi: 0, zor: 0, s: [], usta: false, yeni: false, kapali: false })), son: dizi(VAR, 20), oge: harita(ogeMi, dizi(VAR, 4)), bil: harita(ogeMi, alan({ k: tam(0, ARA_GUN.length - 1), g: SAYI, t: tek(dizi(bir(tur), 9)) })),
       boncuk: harita(dersMi, uclu), bitti: harita(dersMi, SAYI), hareket: harita(dersMi, dizi(bir(Object.keys(HB)), 4)), sonDersler: dizi(bir(ders), 30), gunler: harita(k => /^\d{4}-\d{1,2}-\d{1,2}$/.test(k), v => Number.isFinite(v) && v >= 0 && v < 86401 ? Math.round(v) : undefined),

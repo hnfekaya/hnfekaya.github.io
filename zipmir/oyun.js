@@ -20,6 +20,7 @@ try { K = { ...K, ...JSON.parse(localStorage.getItem('zipmir') || '{}') }; } cat
 function kayitTamamla() {
   K.toplam ??= Object.values(K.boncuk).flat().reduce((a, b) => a + b, 0); // hediyelerden önceki kayıtlarda duran boncuklar da sayılır
   K.yol ??= 1 + Object.values(K.bitti).reduce((a, b) => a + b, 0); // seviye yolundan önce bitirilen dersler de seviye sayılır
+  K.molaAra ??= 8; // kaç dakikada bir mola, anne baba seçer
   K.bil ??= Seviye.eskiBil(); // aralıklı tekrardan önceki cevaplar
   K.acikDunya ??= Yol.plan(K.yol).w; // üyelikten önce ulaşılan dünyalar kapanmaz
   if (K.uyelik === 'deneme') K.uyelik = Uyelik.denemeYap(); // süresiz denemenin ilk hali

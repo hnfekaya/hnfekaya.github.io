@@ -36,8 +36,8 @@ function veliYaz() {
     s.append(...BASAMAK.map((a, b) => { const d = document.createElement('button'); d.textContent = a; d.setAttribute('aria-pressed', String(x.b === b)); d.onclick = () => { if (Seviye.elle(id, b)) { kaydet(); veliYaz(); } else bil.textContent = 'En az bir ders açık kalmalı.'; }; return d; })); k.append(u, s); return k;
   }));
   $('#sureNot').textContent = `Bugün ${Math.floor(K.sn / 60)} dakika oynadı, sınır ${K.sinir + K.ek} dakika. Süre dolunca başladığı seviyeyi bitirir, sonra Zıpmır uyur.`;
-  $('#molaNot').textContent = Sure.kalan() ? 'Şu an molada.' : `Son moladan beri ${Math.floor((Date.now() - K.oturum.z > ARA_SN * 1000 ? 0 : K.oturum.sn) / 60)} dakika oynadı. Her ${MOLA_SN / 60} dakikada bir kısa bir mola gelir, ${ARA_SN / 60} dakika ara vermek de mola sayılır.`; $('#molaBitir').hidden = !Sure.kalan();
-  Yedek.yaz(); secili('#sureler', 'dk', K.sinir); $('#muzik').setAttribute('aria-checked', String(K.muzik));
+  $('#molaNot').textContent = Sure.kalan() ? 'Şu an molada.' : K.molaAra ? `Son moladan beri ${Math.floor((Date.now() - K.oturum.z > ARA_SN * 1000 ? 0 : K.oturum.sn) / 60)} dakika oynadı. Süre dolunca başladığı seviyeyi bitirir, sonra ${MOLA_BOY / 60} dakika dinlenir. ${ARA_SN / 60} dakika ara vermek de mola sayılır.${K.molaAra >= K.sinir + K.ek ? ' Günlük süre daha önce dolarsa mola gelmez.' : ''}` : 'Mola gelmez. Günlük süre dolunca Zıpmır yine uyur.'; $('#molaBitir').hidden = !Sure.kalan();
+  Yedek.yaz(); secili('#sureler', 'dk', K.sinir); secili('#molalar', 'dk', K.molaAra); $('#muzik').setAttribute('aria-checked', String(K.muzik));
 }
 $('#veliKapat').onclick = veliKapat;
 document.querySelectorAll('#yaslar button').forEach(b => { b.onclick = () => { Seviye.yasKur(+b.dataset.yas); kaydet(); veliYaz(); }; });
@@ -45,6 +45,7 @@ $('#dogumAy').onchange = e => { Seviye.yasKur(Seviye.yas(), +e.target.value); ka
 $('#oto').onclick = () => { K.oto = K.oto === false; kaydet(); veliYaz(); };
 document.querySelectorAll('#hizlar button').forEach(b => { b.onclick = () => { K.hiz = b.dataset.hiz; kaydet(); veliYaz(); }; });
 document.querySelectorAll('#sureler button').forEach(b => { b.onclick = () => { K.sinir = +b.dataset.dk; kaydet(); veliYaz(); }; });
+document.querySelectorAll('#molalar button').forEach(b => { b.onclick = () => { K.molaAra = +b.dataset.dk; kaydet(); veliYaz(); }; });
 $('#muzik').onclick = () => { K.muzik = !K.muzik; Ses.muzik(K.muzik); kaydet(); veliYaz(); };
 $('#ekSure').onclick = () => { K.ek = Math.max(0, Math.ceil(K.sn / 60) - K.sinir) + 15; kaydet(); $('#veli').hidden = true; if (G.ekran === 'uyku') goster('harita'); };
 $('#molaBitir').onclick = () => { Sure.molaBitir(); $('#veli').hidden = true; if (G.ekran === 'mola') goster('harita'); };

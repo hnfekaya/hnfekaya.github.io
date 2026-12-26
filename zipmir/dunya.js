@@ -158,9 +158,9 @@ function bulutCiz(g, x, y, s, [a, b]) {
   g.save(); g.translate(x, y); g.scale(s, s); const yol = () => { g.beginPath(); for (const [u, v, r] of [[-46, 0, 24], [-14, -18, 34], [26, -10, 30], [56, 4, 20]]) { g.moveTo(u + r, v); g.arc(u, v, r, 0, 7); } g.rect(-48, 0, 106, 24); };
   g.save(); g.beginPath(); g.rect(-90, -70, 190, 94); g.clip(); yol(); g.fillStyle = b; g.fill(); g.clip(); g.fillStyle = a; g.beginPath(); g.ellipse(14, -20, 66, 34, 0, 0, 7); g.fill(); g.restore(); g.restore();
 }
-// Gök, güneş, bulutlar ve uzak katmanlar. cx: kamera, t: saniye, gece: aynı dünyanın yıldızlı hali
+// Gök, güneş, bulutlar ve uzak katmanlar. cx: kamera, t: saniye, gece: aynı dünyanın yıldızlı hali, yuk: kameranın yükseldiği kadar (yakın katman daha çok iner)
 const yildizlar = (g, w, h, cx, t, n = 70) => { g.fillStyle = '#fff'; for (let i = 0; i < n; i++) { g.globalAlpha = .3 + Math.abs(Math.sin(t * .9 + i * 1.7)) * .7; g.beginPath(); g.arc(((rnd(i) * w * 1.1 - cx * .01) % w + w) % w, rnd(i + 99) * h, .9 + rnd(i + 7) * 2, 0, 7); g.fill(); } g.globalAlpha = 1; };
-function arkaCiz(g, d, w, h, gy, cx, t, olcek, gece) {
+function arkaCiz(g, d, w, h, gy, cx, t, olcek, gece, yuk = 0) {
   const D = DUNYA[d], gr = g.createLinearGradient(0, gy - Math.max(760, gy), 0, gy), G0 = gece ? ['#1b1650', '#4a3a9c', '#9a6cc4'] : D.gok;
   G0.forEach((r, i) => gr.addColorStop([0, .62, 1][i], r)); g.fillStyle = gr; g.fillRect(0, 0, w, h);
   const sx = w * .8, sy = Math.max(95, gy - 560), R = 52, uzay = d === 7, deniz = d === 6;
@@ -173,7 +173,7 @@ function arkaCiz(g, d, w, h, gy, cx, t, olcek, gece) {
   }
   if ((d === 0 || d === 5) && !gece) { const kx = w * .42 - cx * .02 % 60, ky = gy - 40, kr = Math.min(w * .62, 430); g.globalAlpha = .5; ['#ff8f8f', '#ffc06b', '#ffe987', '#a6e59a', '#8fd0ff', '#c3a6ff'].forEach((r, i) => { g.strokeStyle = r; g.lineWidth = 15; g.beginPath(); g.arc(kx, ky, kr - i * 14, Math.PI, 0); g.stroke(); }); g.globalAlpha = 1; }
   if (!uzay && !deniz) for (let i = 0; i < 6; i++) { const W = w + 320, x = ((rnd(i + 3) * W + i * 210 - cx * (.03 + i * .008) - t * (4 + i)) % W + W) % W - 160; bulutCiz(g, x, gy - 330 - rnd(i + 8) * Math.max(240, gy - 460), .62 + rnd(i) * .6, gece ? ['#8d7fd0', '#6a5bb5'] : D.bulut); }
-  for (const K of katmanlar(d, olcek, gece)) { let x = -((cx * K.p) % KW); if (x > 0) x -= KW; for (; x < w; x += KW) g.drawImage(K.c, x - 1, gy - KUP, KW + 2, KUP + KALT); }
+  for (const K of katmanlar(d, olcek, gece)) { let x = -((cx * K.p) % KW); if (x > 0) x -= KW; for (; x < w; x += KW) g.drawImage(K.c, x - 1, gy - KUP + yuk * (.5 + K.p * .8), KW + 2, KUP + KALT); }
 }
 // Zemin: x0..x1 arası toprak
 function zeminCiz(g, d, x0, x1, gor0, gor1, alt) {

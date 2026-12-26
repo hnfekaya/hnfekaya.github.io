@@ -2,8 +2,9 @@
 const Kart = (() => {
   const kur = (secim, cift) => { const s = kar([...secim]).slice(0, cift); return kar([...s, ...s]).map(i => ({ i, u: 1, acik: true, es: false })); };
   function yer(d, k) {
-    const n = d.kartlar.length, yatay = VW > 900, st = yatay ? Math.min(4, n / 2) : n > 6 ? 4 : n > 4 ? 3 : 2, b = Math.min(yatay ? 124 : 132, (VW - 36) / st - 12), a = b + 12, sat = Math.ceil(n / st);
-    return { x: VW / 2 + (k % st - (st - 1) / 2) * a, y: GY - (yatay ? 300 : 345) + (Math.floor(k / st) - (sat - 1) / 2) * a, b };
+    const n = d.kartlar.length, st = YAN ? Math.ceil(n / 2) : n > 6 ? 4 : n > 4 ? 3 : 2, sat = Math.ceil(n / st), A = YAN && yanAlan(), alt = VH - 16; // yatayda karakterlerin sağındaki bütün alan
+    const b = YAN ? Math.min(165, A.w / st - 12, (alt - UST - 8) / sat - 12) : Math.min(132, (VW - 36) / st - 12), a = b + 12;
+    return { x: (YAN ? A.x : VW / 2) + (k % st - (st - 1) / 2) * a, y: (YAN ? (UST + alt) / 2 + 2 : GY - 345) + (Math.floor(k / st) - (sat - 1) / 2) * a, b };
   }
   function gir(d) { Object.assign(d, { t: 0, oyna: false, sec: [], hata: 0, kap: false }); soyle(d, true); }
   const metin = d => d.oyna ? [SES.es_bul ? 'es_bul' : '', 'Eşlerini bul!'] : ['bak', 'İyi bak, aklında tut!'];

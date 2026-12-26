@@ -1,6 +1,6 @@
 // Uçuş seviyesi: her dünyanın son durağı. Zıpmır balonlara tutunup uçar, dokundukça yükselir. Engel ve soru yok; yolun sonunda yeni bir arkadaş bekler.
 const Ucus = (() => {
-  const TAVAN = () => Math.max(200, Math.min(440, GY - 330)); // balonlar ekranın üstüne taşmasın
+  const TAVAN = () => YAN ? 300 : Math.max(200, Math.min(440, GY - 330)); // balonlar ekranın üstüne taşmasın; yatayda kamera yükselir
   function kur(B, secim) {
     const T = TAVAN(), yer = u => -70 - u * (T - 10); let x = 700; const oge = kar([...secim, ...secim]).slice(0, 9), harfSira = 4; // u: 0 alçak, 1 yüksek
     B.hiz = Seviye.yas() < 5 ? 215 : 245;

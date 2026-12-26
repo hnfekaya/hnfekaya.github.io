@@ -6,7 +6,7 @@ const Ucus = (() => {
     B.hiz = Seviye.yas() < 5 ? 215 : 245;
     for (let i = 0; i < 9; i++) {
       const a = Math.random(), b = Math.random(), n = 7; for (let j = 0; j < n; j++) { const u = j / (n - 1), k = i % 3 === 2 ? .5 + .5 * Math.sin(u * Math.PI * 2 + a * 6) : a + (b - a) * (.5 - .5 * Math.cos(u * Math.PI)); B.mama.push({ x: x + j * 62, y: yer(k) }); }
-      B.nesne.push({ x: x + 560, y: yer(b), i: oge[i % oge.length] }); if (i % 3 === 1) B.boncuk.push({ x: x + 200, y: yer(a > .5 ? .1 : .9) }); if (i === harfSira) { B.harf.x = x + 760; B.harf.y = yer(.35); x += 200; } x += 720;
+      B.nesne.push({ x: x + 560, y: yer(b), i: oge[i % oge.length] }); if (i % 3 === 1) B.boncuk.push({ x: x + 200, y: yer(a > .5 ? .1 : .9) }); if (i === harfSira) { const ara = /* önceki nesnenin adı bitsin */ Math.max(200, (Ses.sure(adSesi(B.D.nesne[oge[i % oge.length]][0])) + .3) * B.hiz); B.harf.x = x + 560 + ara; B.harf.y = yer(.35); x += ara; } x += 720;
     }
     B.son = x + 520;
   }

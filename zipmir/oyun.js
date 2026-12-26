@@ -36,12 +36,13 @@ function hareketSec(D, kucuk) {
 // yol: seviye numarası. 0 ise Dersler ekranından serbest oyun.
 function bolumKur(no, yol = 0) {
   const plan = yol ? Yol.plan(yol) : Yol.serbest(), D = DERSLER[no], bas = Math.max(1, Seviye.il(D.id).b), kucuk = Seviye.yas() < 5, B = { D, bas, plan, d: plan.d, ucus: plan.ucus, harf: { h: Alfabe.yolda() }, engel: [], plat: [], su: [], mama: [], nesne: [], boncuk: [], durak: [], sorulan: [], hiz: (kucuk ? 238 : 268) + (bas > 2 ? 10 : 0) + plan.z * 5 };
-  let x = 520, sirada = 0, soruNo = 0; const secim = B.secim = dersSecimi(D, bas, Seviye.il(D.id).n, Seviye.oncelik), n = secim.length, gerek = i => Seviye.oncelik(D.nesne[i][0]);
+  let x = 520, sirada = 0, soruNo = 0, sozSon = 0; const secim = B.secim = dersSecimi(D, bas, Seviye.il(D.id).n, Seviye.oncelik), n = secim.length, gerek = i => Seviye.oncelik(D.nesne[i][0]);
   K.sonD = B.d; if (B.ucus) { Ucus.kur(B, secim); return B; }
   const mama = (a, b) => B.mama.push({ x: a, y: b });
   const yay = (cx, h, gen = 210, adet = 5) => { for (let i = 0; i < adet; i++) { const u = i / (adet - 1) * 2 - 1; mama(cx + u * gen / 2, -62 - h * (1 - u * u)); } };
+  const sozYolu = dizi => (Ses.sure(dizi) + .3) * B.hiz; // söz bitene kadar koşulan yol
   const P = {
-    duz: (N, Bn, cok) => { if (cok) { N(x + 120, -78); N(x + 420, -78); for (const u of [210, 270, 330]) mama(x + u, -55); } else if (N) { N(x + 260, -78); mama(x + 90, -55); mama(x + 150, -55); mama(x + 380, -55); mama(x + 440, -55); } else for (let i = 0; i < 5; i++) mama(x + 60 + i * 60, -55); x += 500; },
+    duz: (N, Bn, cok) => { if (cok) { const ara = Math.max(300, sozYolu(adSesi(D.nesne[secim[sirada % n]][0]))); N(x + 120, -78); N(x + 120 + ara, -78); for (const u of [-60, 0, 60]) mama(x + 120 + ara / 2 + u, -55); x += ara - 300; } else if (N) { N(x + 260, -78); mama(x + 90, -55); mama(x + 150, -55); mama(x + 380, -55); mama(x + 440, -55); } else for (let i = 0; i < 5; i++) mama(x + 60 + i * 60, -55); x += 500; },
     tas: (N) => { B.engel.push({ tip: 'tas', x: x + 250 }); if (N) { N(x + 262, -212); mama(x + 150, -100); mama(x + 375, -100); } else yay(x + 260, 120); x += 520; },
     kirpi: (N) => { B.engel.push({ tip: 'kirpi', x: x + 330 }); if (N) { N(x + 262, -212); mama(x + 150, -100); mama(x + 375, -100); } else yay(x + 262, 120); x += 540; },
     plat: (N) => { B.plat.push({ x: x + 200, y: -118, w: 270 }); B.engel.push({ tip: 'tas', x: x + 330 }); if (N) N(x + 335, -200); mama(x + 240, -168); mama(x + 430, -168); x += 640; },
@@ -80,7 +81,12 @@ function bolumKur(no, yol = 0) {
     const ad = p.replace(/[*+]/g, '');
     const N = p.includes('*') ? (a, b) => { B.nesne.push({ x: a, y: b, i: secim[sirada % n] }); sirada++; } : null;
     const Bn = p.includes('+') ? (a, b) => B.boncuk.push({ x: a, y: b }) : null;
+    const L = [B.engel, B.plat, B.mama, B.nesne, B.boncuk, B.durak], boy = L.map(l => l.length), suBoy = B.su.length;
     P[ad](N, Bn, p.includes('**'));
+    // Bu parçadaki ilk nesne, öncekinin adı (hayvansa sesi de) bitmeden alınacaksa parça o kadar ileri kayar
+    const soz = B.nesne.slice(boy[3]).map(o => [o.x, adSesi(D.nesne[o.i][0])]); if (ad === 'harf') soz.push([B.harf.x, ['ad_h' + B.harf.h]]); if (!soz.length) continue;
+    const kay = Math.max(0, sozSon - soz[0][0]); sozSon = soz.at(-1)[0] + kay + sozYolu(soz.at(-1)[1]); if (!kay) continue;
+    L.forEach((l, i) => l.slice(boy[i]).forEach(o => { o.x += kay; })); for (const w of B.su.slice(suBoy)) { w[0] += kay; w[1] += kay; } if (ad === 'harf') B.harf.x += kay; x += kay;
   }
   B.son = x + 420; B.su.sort((a, b) => a[0] - b[0]);
   return B;
@@ -137,7 +143,7 @@ function fizik(dt) {
     if (!O.yer && O.vy > 260) { O.sq = Math.min(.22, O.vy / 4200); toz(O.x, zemin, 5); Ses.kon(); }
     O.y = zemin; O.vy = 0; O.yer = true; O.zip = 0; O.havada = 0; if (O.tampon > 0) { O.tampon = 0; zipla(); }
   } else { O.yer = false; O.havada += dt; }
-  if (!kara && O.y > 24 && O.vy > 0) { O.su = true; O.yer = false; O.zip = 0; O.vy = 0; Ses.su(); sicra(16); if (!G.yuzdu) { G.yuzdu = true; Ses.soyle('yuz'); } }
+  if (!kara && O.y > 24 && O.vy > 0) { O.su = true; O.yer = false; O.zip = 0; O.vy = 0; Ses.su(); sicra(16); if (!G.yuzdu && !Ses.konusuyor && !yakinSoz()) { G.yuzdu = true; Ses.soyle('yuz'); } }
   // Engeller: canı yanmaz, sadece sendeler
   for (const e of B.engel) {
     if (e.tip === 'kirpi' && Math.abs(e.x - O.x) < VW) e.x -= 34 * dt * (G.faz === 'kos' ? 1 : 0);
@@ -151,11 +157,13 @@ function fizik(dt) {
 const sicra = n => { for (let i = 0; i < n; i++) parcaEkle(O.x + (Math.random() - .5) * 50, 24, (Math.random() - .5) * 260, -120 - Math.random() * 240, i % 2 ? '#dffbff' : '#7fe0f5', 4 + Math.random() * 6, .7); };
 function degdi(n, r) { const dx = Math.max(0, Math.abs(n.x - O.x) - 26), ny = Math.max(O.y - 132, Math.min(O.y - 6, n.y)); return dx * dx + (n.y - ny) ** 2 < r * r; }
 const eskiYazi = () => { for (const y of G.yazi) y.t = Math.max(y.t, (y.sure || 1.5) - .08); }; // yeni ad gelince önceki yazı çekilir
+// Suya düşünce söylenen söz, az sonra alınacak nesnenin adıyla ya da duraktaki soruyla karışmasın
+const yakinSoz = () => { const son = O.x + (Ses.sure(['yuz']) + .3) * G.B.hiz * .8; return [...G.B.nesne, G.B.harf, ...G.B.durak].some(n => !n.al && !n.bitti && n.x > O.x && n.x < son); };
 function topla() {
   const B = G.B;
   for (const m of B.mama) if (!m.al && Math.abs(m.x - O.x) < 80 && degdi(m, 26)) { m.al = 1; G.mama++; Ses.mama(G.mama); hudYaz(); for (let i = 0; i < 4; i++) parcaEkle(m.x, m.y, (Math.random() - .5) * 160, (Math.random() - .5) * 160, '#ffe27a', 5, .35); }
-  for (const n of B.nesne) if (!n.al && Math.abs(n.x - O.x) < 110 && degdi(n, 44)) { n.al = 1; const [id, ad] = B.D.nesne[n.i]; Ses.nesne(); eskiYazi(); if (G.faz === 'kos') Ses.soyle(['ad_' + id, ...hayvanSesi(id)]); G.yazi.push({ x: n.x, y: n.y - 60, yazi: ad, t: 0 }); konfeti(n.x, n.y, 14); }
-  const H = B.harf; if (H.x && !H.al && Math.abs(H.x - O.x) < 110 && degdi(H, 54)) { H.al = 1; H.yeni = Alfabe.al(H.h); const [resim, ad] = ILK['h' + H.h]; Ses.kutla(); eskiYazi(); if (SES['ad_h' + H.h]) Ses.soyle('ad_h' + H.h); G.yazi.push({ x: H.x, y: H.y - 60, yazi: ad, harf: H.h, resim, t: 0, sure: 2.4 }); konfeti(H.x, H.y, 40); }
+  for (const n of B.nesne) if (!n.al && Math.abs(n.x - O.x) < 110 && degdi(n, 44)) { n.al = 1; const [id, ad] = B.D.nesne[n.i]; Ses.nesne(); eskiYazi(); if (G.faz === 'kos') Ses.soyle(adSesi(id), null, true); G.yazi.push({ x: n.x, y: n.y - 60, yazi: ad, t: 0 }); konfeti(n.x, n.y, 14); }
+  const H = B.harf; if (H.x && !H.al && Math.abs(H.x - O.x) < 110 && degdi(H, 54)) { H.al = 1; H.yeni = Alfabe.al(H.h); const [resim, ad] = ILK['h' + H.h]; Ses.kutla(); eskiYazi(); if (SES['ad_h' + H.h]) Ses.soyle('ad_h' + H.h, null, true); G.yazi.push({ x: H.x, y: H.y - 60, yazi: ad, harf: H.h, resim, t: 0, sure: 2.4 }); konfeti(H.x, H.y, 40); }
   B.boncuk.forEach((n, i) => { if (!n.al && Math.abs(n.x - O.x) < 90 && degdi(n, 36)) { n.al = 1; G.boncuk[i] = 1; Ses.boncuk(); konfeti(n.x, n.y, 18); hudYaz(); } });
 }
 
@@ -175,11 +183,12 @@ function kahramanDurus() {
 
 // ---- Duraklar ----
 let zamanlar = []; const sonra = (sn, f) => { const e = { t: sn, f }; zamanlar.push(e); return e; };
+const sozBitince = (sn, f) => { const bak = () => { if (Ses.konusuyor) sonra(.1, bak); else f(); }; sonra(sn, bak); }; // en az sn saniye, okunan söz sürüyorsa bitene kadar bekler
 function duragaGir(d) {
   G.faz = d.tip; G.durak = d; d.t = 0; O.vx = 0;
   if (d.tip === 'kart') return Kart.gir(d);
-  if (d.tip === 'soru') { d.yanlis = {}; d.kap = false; durakSoyle(); if (d.tur === 'bellek') sonra(3.2, () => { if (G.durak === d && !d.kap) { d.acT = d.t; durakSoyle(); } }); }
-  else { d.no = 0; d.hazirlik = true; uyanik(); hareketKur(d); $('#noktalar').replaceChildren(...d.dizi.map(() => document.createElement('i'))); $('#noktalar').hidden = false; noktaYaz(d); durakSoyle(); }
+  if (d.tip === 'soru') { d.yanlis = {}; d.kap = false; durakSoyle(true); if (d.tur === 'bellek') sonra(3.2, () => { if (G.durak === d && !d.kap) { d.acT = d.t; durakSoyle(true); } }); }
+  else { d.no = 0; d.hazirlik = true; uyanik(); hareketKur(d); $('#noktalar').replaceChildren(...d.dizi.map(() => document.createElement('i'))); $('#noktalar').hidden = false; noktaYaz(d); durakSoyle(true); }
 }
 // Hareket sırasında dokunulmadığı için ekran kararmasın (telefon izin verirse)
 // İzin durak bitince bırakılır: başında kimse yokken ekran açık kalıp telefonu ısıtmasın
@@ -187,14 +196,15 @@ let kilit = null; const uyanik = () => { kilit ||= navigator.wakeLock?.request('
 const noktaYaz = d => [...$('#noktalar').children].forEach((e, i) => { e.className = i < d.no ? 'bitti' : i === d.no ? 'simdi' : ''; });
 function hareketKur(d) { Object.assign(d, { h: d.dizi[d.no], say: 0, basladi: false, tamam: false, t: 0, tekrarT: 0 }); $('#sayac').hidden = true; }
 // Duraktaki soruyu ya da yönergeyi okur. Yönerge bitince sayma kendiliğinden başlar.
-function durakSoyle() {
-  const d = G.durak; if (!d || d.kap) return; if (d.tip === 'kart') return Kart.soyle(d);
-  if (d.tip === 'soru') { const [ses, yazi] = soruMetni(d, G.B.D); banner(yazi, 0, ses); return Ses.soyle(ses); }
+// bekle: durağa yeni gelindi, yolda alınan son nesnenin adı bitmeden soru başlamaz
+function durakSoyle(bekle) {
+  const d = G.durak; if (!d || d.kap) return; if (d.tip === 'kart') return Kart.soyle(d, bekle);
+  if (d.tip === 'soru') { const [ses, yazi] = soruMetni(d, G.B.D); banner(yazi, 0, ses); return Ses.soyle(ses, null, bekle); }
   if (d.son) return Ses.soyle('hepsi');
   const no = d.no, yonerge = () => { if (G.durak !== d || d.kap || d.no !== no) return; d.hazirlik = false; banner(d.h.yazi, 0, SES[d.h.ses] ? d.h.ses : ''); if (!SES[d.h.ses]) Ses.miyav(); Ses.soyle(d.h.ses, d.basladi ? null : () => { if (G.durak === d && d.no === no) hareketBasla(d); }); };
   if (d.basladi || !d.hazirlik) return yonerge();
   // Güvenlik: çocuk telefon elindeyken zıplamasın
-  banner('Telefonu masaya koy, ayağa kalk!', 0, 'koy'); Ses.soyle('koy', yonerge);
+  banner('Telefonu masaya koy, ayağa kalk!', 0, 'koy'); Ses.soyle('koy', yonerge, bekle);
 }
 function hareketBasla(d) { if (d.basladi || d.kap) return; d.basladi = true; d.hazirlik = false; d.tekrarT = 0; banner(d.h.yazi, 0, SES[d.h.ses] ? d.h.ses : ''); if (!d.h.say) { yaptimGoster('Geldim!'); Ses.soyle('yaptim'); } }
 const yaptimGoster = yazi => { $('#yaptim').textContent = yazi; $('#yaptim').hidden = false; };
@@ -250,14 +260,14 @@ function secenekDokun(vx, vy) {
   d.sec.forEach((s, i) => {
     const y = bul ? bul.y : secenekYeri(d, i); if (d.kap || (bul ? bul.s !== s : Math.hypot(vx - y.x, vy - y.y) > y.r + 16 || d.yanlis[s])) return;
     const [id, ad] = G.B.D.nesne[s], [hid] = G.B.D.nesne[d.hedef];
-    if (s === d.hedef) { d.kap = true; d.sevinT = 0; d.dogru = i; G.sonuc.push({ id, ok: !Object.keys(d.yanlis).length, sn: d.t - (d.acT || 0), tur: d.tur }); Ses.kutla(); Ses.soyle(['bildin', ...hayvanSesi(id)]); banner(ad + '!', 0); if (bul) { d.yer = bul.y; konfeti(AR.x, -150, 60); } else konfeti(G.cx + y.x, y.y - GY, 60); sonra(d.govde ? 2.5 : 1.8, () => devam(d)); }
+    if (s === d.hedef) { d.kap = true; d.sevinT = 0; d.dogru = i; G.sonuc.push({ id, ok: !Object.keys(d.yanlis).length, sn: d.t - (d.acT || 0), tur: d.tur }); Ses.kutla(); Ses.soyle(['bildin', ...hayvanSesi(id)]); banner(ad + '!', 0); if (bul) { d.yer = bul.y; konfeti(AR.x, -150, 60); } else konfeti(G.cx + y.x, y.y - GY, 60); sozBitince(d.govde ? 2.5 : 1.8, () => devam(d)); }
     else { d.yanlis[s] = d.goster = G.t; Ses.yanlis(); const an = soruMetni(d, G.B.D)[0]; Ses.soyle(['bu_' + id, ...hayvanSesi(id), ...({ farkli: ['farkli_ip'], golge: ['golge'], esles: ['ne_renk'], ilk: [an], is: [an], ters: [an], kac: ['say_beraber', ...Array.from({ length: d.hedef + 1 }, (_, k) => 's' + (k + 1))] }[d.tur] || [SES['bul_' + hid] ? 'bul_' + hid : an])]); banner('Bu ' + (id[0] === 'h' && id.length === 2 ? ad + ' harfi' : ad.replace('İ', 'i').toLocaleLowerCase('tr')) + '. Bir daha bakalım!', 0, an); }
   });
 }
 function bitir() {
   G.faz = 'bitis'; G.bitT = 0; konfeti(O.x, -170, 80); Ses.kutla(); const id = G.B.D.id; K.sonDersler = [...K.sonDersler, id].slice(-30); Hediye.topla(G.boncuk, G.mama); hudYaz(); let h = {};
   if (!G.B.ucus) { K.bitti[id] = (K.bitti[id] || 0) + 1; K.boncuk[id] = (K.boncuk[id] || [0, 0, 0]).map((v, i) => v || G.boncuk[i] ? 1 : 0); h = Seviye.dersBitti(id, G.sonuc); G.sonuc = []; } // uçuşta soru yok, dersin ilerlemesi değişmez
-  Object.assign(h, Yol.tamam(G.B.plan, G.boncuk), { harf: G.B.harf.yeni && G.B.harf.h }); G.haber = h; kaydet(); Ses.soyle(['bitti', ...(h.usta ? ['usta'] : []), ...(h.yukari || h.acilan || h.dunya ? ['yeni_gorev'] : [])]);
+  Object.assign(h, Yol.tamam(G.B.plan, G.boncuk), { harf: G.B.harf.yeni && G.B.harf.h }); G.haber = h; kaydet(); Ses.soyle(['bitti', ...(h.usta ? ['usta'] : []), ...(h.yukari || h.acilan || h.dunya ? ['yeni_gorev'] : [])], null, true);
   sonra(2.6, () => { goster('bitti'); bittiYaz(); });
 }
 
@@ -278,7 +288,7 @@ function adim(dt) {
 }
 function ipucuBak() { // ilk oyunda iki kez durup öğretir
   if (G.faz !== 'kos' || G.ipucu) return;
-  if (G.B.ucus) { if (!K.uctu && G.t - G.t0 > 1.3) { G.ipucu = 'dokun'; K.uctu = 1; kaydet(); $('#ipucu').hidden = false; Ses.soyle('dokun'); } return; }
+  if (G.B.ucus) { if (!K.uctu && G.t - G.t0 > 1.3 && !Ses.konusuyor) { G.ipucu = 'dokun'; K.uctu = 1; kaydet(); $('#ipucu').hidden = false; Ses.soyle('dokun'); } return; }
   if (!K.ogrendi) { const e = G.B.engel.find(e => e.tip !== 'mantar' && e.x - O.x > 0 && e.x - O.x < 125); if (e && O.yer) { G.ipucu = 'dokun'; K.ogrendi = 1; kaydet(); $('#ipucu').hidden = false; Ses.soyle('dokun'); } }
 }
 function durusSec(t = G.t) {
@@ -455,7 +465,7 @@ function bittiYaz() {
   $('#bittiBaslik').textContent = G.yol ? `Seviye ${G.yol} tamam!` : 'Harikasın!'; $('#sonrakiYazi').textContent = 'Seviye ' + Yol.sirada();
   const D = G.B.D; $('#bittiMama').textContent = G.mama; document.querySelectorAll('#bittiBoncuk i').forEach((e, i) => e.classList.toggle('var', !!G.boncuk[i])); Hediye.bittiYaz(G.boncuk.filter(Boolean).length);
   $('#ogrendikYazi').textContent = 'Öğrendiklerimiz. Dokun, dinle.';
-  $('#ogrendik').replaceChildren(...(D.nesne.length > 6 ? [...G.B.secim].sort((a, b) => a - b).map(i => D.nesne[i]) : D.nesne).map(([id, ad], i) => { const b = document.createElement('button'); b.setAttribute('aria-label', ad); b.append(nesneTuval(id, 40)); b.onclick = () => { $('#ogrendikYazi').textContent = ad + '!'; if (SES['ad_' + id]) Ses.soyle(['ad_' + id, ...hayvanSesi(id)]); else Ses.mama(i); b.animate?.([{ transform: 'scale(1.25) rotate(-6deg)' }, { transform: 'none' }], 260); }; return b; }));
+  $('#ogrendik').replaceChildren(...(D.nesne.length > 6 ? [...G.B.secim].sort((a, b) => a - b).map(i => D.nesne[i]) : D.nesne).map(([id, ad], i) => { const b = document.createElement('button'); b.setAttribute('aria-label', ad); b.append(nesneTuval(id, 40)); b.onclick = () => { $('#ogrendikYazi').textContent = ad + '!'; if (SES['ad_' + id]) Ses.soyle(adSesi(id)); else Ses.mama(i); b.animate?.([{ transform: 'scale(1.25) rotate(-6deg)' }, { transform: 'none' }], 260); }; return b; }));
 }
 function molaVer() { $('#dondum').disabled = true; Sure.molaBasla(); goster('mola'); G.d = 0; Ses.dunya(0); Ses.soyle('mola'); }
 // Yeni derse geçmeden önce: günlük süre, sonra mola
